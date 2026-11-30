@@ -1,0 +1,3076 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulador de Cinemática y Cinética de Mecanismos | CI2002 - Dinámica | EAFIT</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            eafit: {
+              navy: '#003366',
+              dark: '#002244',
+              gold: '#FFD100',
+              goldDark: '#E5BC00',
+              cyan: '#0284C7',
+              light: '#F8FAFC'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Estilos personalizados de ingeniería y precisión visual */
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #F8FAFC;
+      color: #0F172A;
+    }
+    .dark body {
+      background-color: #0B1120;
+      color: #F1F5F9;
+    }
+    .font-math {
+      font-family: 'Times New Roman', Georgia, serif;
+      font-style: italic;
+    }
+    /* Sliders personalizados */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 999px;
+      background: #CBD5E1;
+      outline: none;
+    }
+    .dark input[type="range"] {
+      background: #334155;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #003366;
+      border: 2px solid #FFD100;
+      cursor: pointer;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+      transition: transform 0.1s ease;
+    }
+    .dark input[type="range"]::-webkit-slider-thumb {
+      background: #FFD100;
+      border: 2px solid #003366;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+    /* Scrollbars sutiles */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #94A3B8;
+      border-radius: 999px;
+    }
+    .dark ::-webkit-scrollbar-thumb {
+      background: #475569;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col transition-colors duration-200 selection:bg-eafit-gold selection:text-eafit-navy">
+
+  <!-- ENCABEZADO ACADÉMICO INSTITUCIONAL -->
+  <header class="bg-eafit-navy text-white shadow-lg border-b-4 border-eafit-gold sticky top-0 z-40">
+    <div class="max-w-[1600px] mx-auto px-4 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <div class="flex items-center gap-3.5">
+        <!-- Emblema Técnico Engranaje/Vector EAFIT -->
+        <div class="w-11 h-11 rounded-xl bg-white/10 border border-eafit-gold/50 flex items-center justify-center shrink-0 shadow-inner">
+          <svg class="w-7 h-7 text-eafit-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="text-base sm:text-lg lg:text-xl font-extrabold tracking-tight leading-tight">
+              Simulador Interactivo de Cinemática y Cinética de Mecanismos
+            </h1>
+            <span class="px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider rounded bg-eafit-gold text-eafit-navy">
+              Laboratorio Virtual
+            </span>
+          </div>
+          <p class="text-xs sm:text-sm text-sky-200 font-medium mt-0.5">
+            Asignatura: <strong class="text-white">CI2002 - Dinámica</strong> &nbsp;|&nbsp; Ingeniería Mecánica — <strong class="text-eafit-gold">Universidad EAFIT</strong>
+          </p>
+        </div>
+      </div>
+
+      <!-- Botones de Acción Rápida del Encabezado -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btn-guide" class="px-3 py-2 rounded-lg bg-eafit-gold hover:bg-eafit-goldDark text-eafit-navy font-bold text-xs sm:text-sm flex items-center gap-1.5 shadow transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+          Guía Pedagógica y Ecuaciones
+        </button>
+        <button id="btn-export-csv" class="px-3 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-semibold text-xs sm:text-sm flex items-center gap-1.5 shadow transition cursor-pointer" title="Descargar datos numéricos de un ciclo completo en CSV">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+          Exportar CSV (Ciclo)
+        </button>
+        <button id="btn-theme" class="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-white border border-white/20 transition cursor-pointer" title="Alternar Modo Claro / Oscuro">
+          <svg id="icon-sun" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+          <svg id="icon-moon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- SELECTOR DE MECANISMOS EMBLEMÁTICOS (PESTAÑAS) -->
+    <div class="bg-eafit-dark/90 border-t border-white/10">
+      <div class="max-w-[1600px] mx-auto px-4 flex overflow-x-auto no-scrollbar gap-1 py-1.5" role="tablist">
+        <button data-mech="sliderCrank" class="mech-tab active px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition flex items-center gap-2 bg-white text-eafit-navy shadow">
+          <span class="w-2 h-2 rounded-full bg-eafit-gold"></span>
+          1. Biela-Manivela-Corredera
+        </button>
+        <button data-mech="fourBar" class="mech-tab px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition flex items-center gap-2 text-slate-200 hover:bg-white/10">
+          <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+          2. Cuatro Barras Articuladas (Grashof)
+        </button>
+        <button data-mech="scotchYoke" class="mech-tab px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition flex items-center gap-2 text-slate-200 hover:bg-white/10">
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          3. Yugo Escocés (Scotch Yoke)
+        </button>
+        <button data-mech="pendulum" class="mech-tab px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition flex items-center gap-2 text-slate-200 hover:bg-white/10">
+          <span class="w-2 h-2 rounded-full bg-rose-400"></span>
+          4. Péndulo Compuesto / Cuerpo Rígido
+        </button>
+        <button data-mech="geneva" class="mech-tab px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition flex items-center gap-2 text-slate-200 hover:bg-white/10">
+          <span class="w-2 h-2 rounded-full bg-purple-400"></span>
+          5. Mecanismo de Ginebra (Cruz de Malta)
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto p-3 sm:p-4 lg:p-5 space-y-4">
+
+    <!-- BANNER DE ESTADO DEL MECANISMO -->
+    <div id="status-banner" class="rounded-xl px-4 py-2.5 bg-sky-50 dark:bg-slate-800/90 border border-sky-200 dark:border-slate-700 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm shadow-sm">
+      <div class="flex items-center gap-2">
+        <span id="status-badge" class="px-2.5 py-0.5 rounded-full font-bold text-[11px] uppercase bg-eafit-navy text-eafit-gold">
+          Mecanismo Activo
+        </span>
+        <span id="status-text" class="font-medium text-slate-700 dark:text-slate-200">
+          Mecanismo Biela-Manivela-Corredera en régimen cinemático y cinético acoplado (Newton-Euler 8×8).
+        </span>
+      </div>
+      <div id="status-extra" class="font-mono text-xs font-semibold text-eafit-navy dark:text-sky-300">
+        θ₂ = 45.0° | t = 0.000 s
+      </div>
+    </div>
+
+    <!-- GRID PRINCIPAL DE 3 COLUMNAS EN PANTALLAS GRANDES -->
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
+
+      <!-- COLUMNA IZQUIERDA (3 cols): PARÁMETROS GEOMÉTRICOS, INERCIALES Y CARGAS -->
+      <section class="xl:col-span-3 bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 overflow-hidden">
+        <div class="px-4 py-3 bg-slate-50 dark:bg-slate-800/70 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+          <h2 class="font-bold text-sm text-eafit-navy dark:text-white flex items-center gap-2">
+            <svg class="w-4 h-4 text-eafit-cyan" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
+            Parámetros del Sistema (SI)
+          </h2>
+          <button id="btn-reset-params" class="text-xs font-semibold text-eafit-cyan hover:underline cursor-pointer">
+            Restaurar
+          </button>
+        </div>
+
+        <div id="controls-container" class="p-4 space-y-3.5 max-h-[760px] overflow-y-auto">
+          <!-- Generado dinámicamente por JS -->
+        </div>
+      </section>
+
+      <!-- COLUMNA CENTRAL (5 cols): LIENZO DE SIMULACIÓN ANIMADA + DCL + CONTROLES -->
+      <section class="xl:col-span-5 flex flex-col gap-4">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 overflow-hidden flex flex-col">
+          <!-- Barra superior de capas visuales (Vectores y DCL) -->
+          <div class="px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800/70 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-3 text-xs font-medium">
+              <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+                <input type="checkbox" id="chk-vel" checked class="rounded text-emerald-600 focus:ring-0">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span>
+                <span>Velocidades (<span class="font-math">v</span>)</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+                <input type="checkbox" id="chk-acc" checked class="rounded text-rose-600 focus:ring-0">
+                <span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span>
+                <span>Aceleraciones (<span class="font-math">a</span>)</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+                <input type="checkbox" id="chk-force" checked class="rounded text-sky-600 focus:ring-0">
+                <span class="w-2.5 h-2.5 rounded-full bg-sky-600 inline-block"></span>
+                <span>Fuerzas (<span class="font-math">F</span>)</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+                <input type="checkbox" id="chk-trace" checked class="rounded text-amber-500 focus:ring-0">
+                <span class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></span>
+                <span>Trayectoria</span>
+              </label>
+            </div>
+
+            <!-- Botón Pedagógico DCL Despiezado -->
+            <button id="btn-fbd" class="px-2.5 py-1 rounded-lg text-xs font-bold border border-eafit-navy dark:border-eafit-gold text-eafit-navy dark:text-eafit-gold hover:bg-eafit-navy hover:text-white dark:hover:bg-eafit-gold dark:hover:text-eafit-navy transition cursor-pointer flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/></svg>
+              <span id="btn-fbd-label">Vista DCL Despiezado</span>
+            </button>
+          </div>
+
+          <!-- Lienzo Principal (Canvas 1) -->
+          <div class="relative w-full h-[380px] sm:h-[430px] bg-slate-50/60 dark:bg-slate-950">
+            <canvas id="sim-canvas"></canvas>
+            <div id="canvas-overlay-info" class="absolute bottom-2.5 left-3 right-3 flex flex-wrap justify-between items-center text-[11px] font-mono text-slate-500 dark:text-slate-400 pointer-events-none bg-white/80 dark:bg-slate-900/80 backdrop-blur-xs px-2.5 py-1 rounded-lg border border-slate-200/70 dark:border-slate-800">
+              <span id="scale-info">Escala: Auto | Gᵢ: Centro de Masa</span>
+              <span id="dcl-hint" class="font-sans font-semibold text-eafit-navy dark:text-eafit-gold">Modo: Ensamble Cinemático</span>
+            </div>
+          </div>
+
+          <!-- Controles de Reproducción e Inspección Manual -->
+          <div class="p-3.5 bg-slate-50 dark:bg-slate-800/70 border-t border-slate-200 dark:border-slate-800 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5">
+                <button id="btn-play" class="px-3.5 py-1.5 rounded-lg bg-eafit-navy hover:bg-eafit-dark text-white font-bold text-xs flex items-center gap-1.5 shadow-sm transition cursor-pointer">
+                  <span id="play-icon">⏸</span>
+                  <span id="play-text">Pausar</span>
+                </button>
+                <button id="btn-step-back" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 hover:bg-slate-100 text-xs font-bold transition cursor-pointer" title="Retroceder paso (-2° / -Δt)">
+                  ◀ Paso
+                </button>
+                <button id="btn-step-fwd" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 hover:bg-slate-100 text-xs font-bold transition cursor-pointer" title="Avanzar paso (+2° / +Δt)">
+                  Paso ▶
+                </button>
+                <button id="btn-reset-sim" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 hover:bg-slate-100 text-xs font-semibold transition cursor-pointer" title="Reiniciar posición inicial">
+                  ↺ Reiniciar
+                </button>
+              </div>
+
+              <!-- Selector de velocidad de animación -->
+              <div class="flex items-center gap-1 text-xs">
+                <span class="text-slate-500 dark:text-slate-400 font-medium mr-1">Velocidad:</span>
+                <button data-speed="0.25" class="speed-btn px-2 py-1 rounded bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 font-mono text-[11px] cursor-pointer">0.25×</button>
+                <button data-speed="0.5" class="speed-btn px-2 py-1 rounded bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 font-mono text-[11px] cursor-pointer">0.5×</button>
+                <button data-speed="1" class="speed-btn active px-2 py-1 rounded bg-eafit-navy text-white border border-eafit-navy font-mono text-[11px] font-bold cursor-pointer">1×</button>
+                <button data-speed="2" class="speed-btn px-2 py-1 rounded bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 font-mono text-[11px] cursor-pointer">2×</button>
+              </div>
+            </div>
+
+            <!-- Deslizador Manual de Ángulo de Entrada -->
+            <div class="flex items-center gap-3 pt-1">
+              <label for="slider-theta2" class="text-xs font-bold text-slate-700 dark:text-slate-200 whitespace-nowrap w-28">
+                Ángulo <span id="theta-label-name">θ₂</span>: <span id="theta-val-display" class="font-mono text-eafit-cyan">45.0°</span>
+              </label>
+              <input id="slider-theta2" type="range" min="0" max="360" step="0.5" value="45" class="flex-1">
+              <div class="flex gap-1">
+                <button data-preset-angle="0" class="preset-angle px-2 py-0.5 text-[11px] font-mono rounded bg-slate-200 dark:bg-slate-700 hover:bg-eafit-gold hover:text-eafit-navy transition cursor-pointer" title="Referencia 0°">0°</button>
+                <button data-preset-angle="90" class="preset-angle px-2 py-0.5 text-[11px] font-mono rounded bg-slate-200 dark:bg-slate-700 hover:bg-eafit-gold hover:text-eafit-navy transition cursor-pointer">90°</button>
+                <button data-preset-angle="180" class="preset-angle px-2 py-0.5 text-[11px] font-mono rounded bg-slate-200 dark:bg-slate-700 hover:bg-eafit-gold hover:text-eafit-navy transition cursor-pointer">180°</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TABLA DE RESULTADOS NUMÉRICOS INSTANTÁNEOS Y PICOS DEL CICLO -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 overflow-hidden">
+          <div class="px-4 py-2.5 bg-slate-50 dark:bg-slate-800/70 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+            <h3 class="font-bold text-xs sm:text-sm text-eafit-navy dark:text-white flex items-center gap-2">
+              <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+              Variables Cinemáticas y Cinéticas en Tiempo Real (SI)
+            </h3>
+            <span class="text-[11px] font-medium text-slate-500 dark:text-slate-400">Actual vs. Extremos del Ciclo</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 bg-slate-50/50 dark:bg-slate-800/30">
+                  <th class="py-2 px-3 font-semibold">Variable Física</th>
+                  <th class="py-2 px-3 font-semibold text-right">Valor Actual</th>
+                  <th class="py-2 px-3 font-semibold text-right">Mín. Ciclo</th>
+                  <th class="py-2 px-3 font-semibold text-right">Máx. Ciclo</th>
+                  <th class="py-2 px-3 font-semibold">Unidad</th>
+                </tr>
+              </thead>
+              <tbody id="results-tbody" class="divide-y divide-slate-100 dark:divide-slate-800 font-mono">
+                <!-- Filas inyectadas dinámicamente -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- COLUMNA DERECHA (4 cols): GRÁFICAS DINÁMICAS SINCRONIZADAS (CANVAS 2) -->
+      <section class="xl:col-span-4 bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 overflow-hidden flex flex-col">
+        <div class="px-4 py-3 bg-slate-50 dark:bg-slate-800/70 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+          <h2 class="font-bold text-sm text-eafit-navy dark:text-white flex items-center gap-2">
+            <svg class="w-4 h-4 text-eafit-gold" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"/></svg>
+            Gráficas Dinámicas Sincronizadas
+          </h2>
+          <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-eafit-navy/10 dark:bg-sky-900/40 text-eafit-navy dark:text-sky-300 font-semibold">
+            Cursor en Vivo
+          </span>
+        </div>
+
+        <!-- Selectores de variables para los 3 paneles gráficos -->
+        <div class="p-3 bg-slate-50/70 dark:bg-slate-800/40 border-b border-slate-200 dark:border-slate-800 grid grid-cols-1 gap-2 text-xs">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-bold text-sky-700 dark:text-sky-400 w-24 shrink-0">Panel 1 (Pos):</span>
+            <select id="select-plot-1" class="flex-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 py-1 text-xs font-medium focus:outline-none focus:border-eafit-cyan"></select>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-bold text-emerald-700 dark:text-emerald-400 w-24 shrink-0">Panel 2 (Vel):</span>
+            <select id="select-plot-2" class="flex-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 py-1 text-xs font-medium focus:outline-none focus:border-eafit-cyan"></select>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-bold text-rose-700 dark:text-rose-400 w-24 shrink-0">Panel 3 (Cinét):</span>
+            <select id="select-plot-3" class="flex-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 py-1 text-xs font-medium focus:outline-none focus:border-eafit-cyan"></select>
+          </div>
+        </div>
+
+        <!-- Canvas de 3 Gráficas Apiladas -->
+        <div class="relative w-full h-[540px] sm:h-[580px] p-2 bg-white dark:bg-slate-950">
+          <canvas id="charts-canvas"></canvas>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- SECCIÓN INFERIOR: MODELO MATEMÁTICO PASO A PASO Y RETOS DE ANÁLISIS PARA EL ESTUDIANTE -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <!-- Formulación Matemática Dinámica -->
+      <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 p-4 sm:p-5">
+        <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3 mb-3">
+          <h3 class="font-bold text-sm sm:text-base text-eafit-navy dark:text-white flex items-center gap-2">
+            <span class="w-6 h-6 rounded-md bg-eafit-navy text-eafit-gold flex items-center justify-center font-math font-bold text-sm">∑</span>
+            Formulación Matemática del Mecanismo (Cinemática y Newton-Euler)
+          </h3>
+          <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Ref: Beer &amp; Johnston / Norton</span>
+        </div>
+        <div id="math-model-content" class="space-y-3 text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+          <!-- Contenido matemático dinámico por mecanismo -->
+        </div>
+      </div>
+
+      <!-- Retos Pedagógicos y Preguntas de Laboratorio -->
+      <div class="lg:col-span-5 bg-gradient-to-br from-eafit-navy to-eafit-dark text-white rounded-2xl shadow-md p-4 sm:p-5 border border-eafit-navy">
+        <div class="flex items-center justify-between border-b border-white/15 pb-3 mb-3">
+          <h3 class="font-bold text-sm sm:text-base text-eafit-gold flex items-center gap-2">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+            Retos de Análisis — Laboratorio CI2002
+          </h3>
+          <span class="text-[11px] bg-white/15 px-2 py-0.5 rounded font-semibold">Auto-evaluación</span>
+        </div>
+        <div id="challenges-content" class="space-y-3 text-xs sm:text-sm text-slate-100">
+          <!-- Preguntas dinámicas según mecanismo -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- PIE DE PÁGINA -->
+  <footer class="mt-6 py-4 px-4 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-center text-xs text-slate-500 dark:text-slate-400">
+    <p>
+      <strong>Universidad EAFIT</strong> — Escuela de Ciencias Aplicadas e Ingeniería · Programa de Ingeniería Mecánica · Asignatura <strong>CI2002 - Dinámica</strong>.
+    </p>
+    <p class="mt-1">
+      Herramienta interactiva de apoyo docente para análisis cinemático vectorial y cinética de cuerpos rígidos en movimiento plano.
+    </p>
+  </footer>
+
+  <!-- MODAL DE GUÍA PEDAGÓGICA Y ECUACIONES -->
+  <div id="guide-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/70 backdrop-blur-xs p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-3xl w-full max-h-[88vh] overflow-y-auto shadow-2xl border border-slate-200 dark:border-slate-700">
+      <div class="sticky top-0 bg-eafit-navy text-white px-5 py-4 flex items-center justify-between border-b-4 border-eafit-gold">
+        <div>
+          <h2 class="font-bold text-base sm:text-lg">Guía Pedagógica — Simulador de Dinámica (CI2002)</h2>
+          <p class="text-xs text-sky-200">Metodología de solución y convenciones de ingeniería</p>
+        </div>
+        <button id="btn-close-guide" class="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white cursor-pointer">
+          ✕
+        </button>
+      </div>
+      <div class="p-5 space-y-4 text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+        <div class="p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800">
+          <h4 class="font-bold text-amber-900 dark:text-amber-300 mb-1">1. Flujo de Análisis en Dinámica de Cuerpos Rígidos</h4>
+          <p>
+            Todo problema de cinética plana sigue una secuencia estricta: <strong>(a) Cinemática de Posición</strong> mediante ecuaciones de cierre vectorial, <strong>(b) Cinemática de Velocidades y Aceleraciones</strong> derivando respecto al tiempo para hallar <span class="font-math">ω<sub>i</sub></span>, <span class="font-math">α<sub>i</sub></span> y las aceleraciones de los centros de masa <span class="font-math">a<sub>Gi</sub></span>, y <strong>(c) Cinética de Newton-Euler</strong> planteando <span class="font-math">∑F<sub>x</sub> = m·a<sub>Gx</sub></span>, <span class="font-math">∑F<sub>y</sub> = m·a<sub>Gy</sub></span> y <span class="font-math">∑M<sub>G</sub> = I<sub>G</sub>·α</span> para cada eslabón móvil.
+          </p>
+        </div>
+
+        <div>
+          <h4 class="font-bold text-eafit-navy dark:text-sky-300 mb-1">2. Convención de Signos y Notación de Fuerzas</h4>
+          <ul class="list-disc pl-5 space-y-1">
+            <li><strong>Sistema Coordenado:</strong> Eje <span class="font-math">+X</span> horizontal hacia la derecha, eje <span class="font-math">+Y</span> vertical hacia arriba, ángulos <span class="font-math">θ</span> y velocidades angulares <span class="font-math">ω</span> positivos en sentido antihorario (CCW).</li>
+            <li><strong>Subíndices de Fuerzas (<span class="font-math">F<sub>ij</sub></span>):</strong> Representan la fuerza que ejerce el eslabón <span class="font-math">i</span> sobre el eslabón <span class="font-math">j</span>. Por tercera ley de Newton, <span class="font-math">F<sub>ji</sub> = −F<sub>ij</sub></span>. El eslabón <span class="font-math">1</span> corresponde siempre al bastidor fijo (bancada).</li>
+            <li><strong>Vista DCL Despiezado:</strong> Active el botón <em>"Vista DCL Despiezado"</em> para separar los cuerpos rígidos y observar las reacciones internas en los pasadores junto con los pares motores y fuerzas externas.</li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="font-bold text-eafit-navy dark:text-sky-300 mb-1">3. Solucionador Matricial en Tiempo Real</h4>
+          <p>
+            La aplicación ensambla y resuelve en cada instante un sistema lineal <strong>[A]{x} = {b}</strong> (de dimensión 8×8 en Biela-Manivela y 9×9 en Cuatro Barras) mediante <strong>Eliminación Gaussiana con Pivoteo Parcial</strong>, obteniendo las fuerzas exactas en cada articulación y el torque requerido en el eje motor.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- NOTIFICACIÓN FLOTANTE (TOAST) -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-xl bg-eafit-navy text-white text-xs font-semibold shadow-xl border border-eafit-gold transition-opacity">
+  </div>
+
+  <!-- LÓGICA MATEMÁTICA, FÍSICA Y GRÁFICA COMPLETA -->
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. UTILIDADES MATEMÁTICAS Y SOLUCIONADOR LINEAL (ELIMINACIÓN GAUSSIANA)
+      // =========================================================================
+      const DEG2RAD = Math.PI / 180;
+      const RAD2DEG = 180 / Math.PI;
+
+      function normalizeAngleRad(rad) {
+        let a = rad % (2 * Math.PI);
+        if (a < 0) a += 2 * Math.PI;
+        return a;
+      }
+
+      /**
+       * Resuelve el sistema lineal A * x = b usando Eliminación Gaussiana con pivoteo parcial.
+       */
+      function solveLinearSystem(A, b) {
+        const n = b.length;
+        const M = new Array(n);
+        for (let i = 0; i < n; i++) {
+          M[i] = [...A[i], b[i]];
+        }
+
+        for (let k = 0; k < n; k++) {
+          let maxRow = k;
+          let maxVal = Math.abs(M[k][k]);
+          for (let i = k + 1; i < n; i++) {
+            const absVal = Math.abs(M[i][k]);
+            if (absVal > maxVal) {
+              maxVal = absVal;
+              maxRow = i;
+            }
+          }
+          if (maxVal < 1e-11) return null;
+
+          if (maxRow !== k) {
+            const tmp = M[k];
+            M[k] = M[maxRow];
+            M[maxRow] = tmp;
+          }
+
+          for (let i = k + 1; i < n; i++) {
+            const factor = M[i][k] / M[k][k];
+            for (let j = k; j <= n; j++) {
+              M[i][j] -= factor * M[k][j];
+            }
+          }
+        }
+
+        const x = new Array(n).fill(0);
+        for (let i = n - 1; i >= 0; i--) {
+          let sum = M[i][n];
+          for (let j = i + 1; j < n; j++) {
+            sum -= M[i][j] * x[j];
+          }
+          x[i] = sum / M[i][i];
+        }
+        return x;
+      }
+
+      // =========================================================================
+      // 2. DEFINICIÓN DE MECANISMOS, PARÁMETROS POR DEFECTO Y ECUACIONES
+      // =========================================================================
+      const MECHANISMS_CONFIG = {
+        sliderCrank: {
+          name: 'Biela-Manivela-Corredera',
+          angleLabel: 'θ₂',
+          params: [
+            { id: 'r', label: 'Longitud manivela (r)', min: 0.05, max: 0.30, step: 0.005, value: 0.12, unit: 'm', group: 'Geometría' },
+            { id: 'l', label: 'Longitud biela (l)', min: 0.15, max: 0.80, step: 0.01, value: 0.36, unit: 'm', group: 'Geometría' },
+            { id: 'e', label: 'Excentricidad (e)', min: -0.10, max: 0.10, step: 0.005, value: 0.00, unit: 'm', group: 'Geometría' },
+            { id: 'omega2', label: 'Velocidad angular (ω₂)', min: -60, max: 60, step: 1, value: 20, unit: 'rad/s', group: 'Cinemática' },
+            { id: 'alpha2', label: 'Aceleración angular (α₂)', min: -200, max: 200, step: 5, value: 0, unit: 'rad/s²', group: 'Cinemática' },
+            { id: 'm2', label: 'Masa manivela (m₂)', min: 0.2, max: 10, step: 0.1, value: 1.5, unit: 'kg', group: 'Inercia y Cargas' },
+            { id: 'm3', label: 'Masa biela (m₃)', min: 0.2, max: 15, step: 0.1, value: 2.5, unit: 'kg', group: 'Inercia y Cargas' },
+            { id: 'm4', label: 'Masa pistón (m₄)', min: 0.2, max: 20, step: 0.2, value: 3.0, unit: 'kg', group: 'Inercia y Cargas' },
+            { id: 'Fext', label: 'Fuerza gas pistón (F_ext)', min: -2000, max: 2000, step: 25, value: 400, unit: 'N', group: 'Inercia y Cargas' },
+            { id: 'g', label: 'Gravedad (g)', min: 0, max: 9.81, step: 9.81, value: 9.81, unit: 'm/s²', group: 'Inercia y Cargas' }
+          ],
+          plotOptions: [
+            { id: 'xB', label: 'Posición pistón x_B (m)', color: '#0284C7' },
+            { id: 'theta3Deg', label: 'Ángulo biela θ₃ (°)', color: '#003366' },
+            { id: 'vB', label: 'Velocidad pistón v_B (m/s)', color: '#059669' },
+            { id: 'omega3', label: 'Vel. angular biela ω₃ (rad/s)', color: '#0D9488' },
+            { id: 'aB', label: 'Aceleración pistón a_B (m/s²)', color: '#E11D48' },
+            { id: 'alpha3', label: 'Acel. angular biela α₃ (rad/s²)', color: '#D97706' },
+            { id: 'T12', label: 'Torque motor T₁₂ (N·m)', color: '#7C3AED' },
+            { id: 'F12mag', label: 'Fuerza cojinete |F₁₂| (N)', color: '#2563EB' },
+            { id: 'N14', label: 'Normal corredera N₁₄ (N)', color: '#EA580C' }
+          ],
+          defaultPlots: ['xB', 'vB', 'T12'],
+          mathHTML: `
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+                <p class="font-bold text-eafit-navy dark:text-sky-300 mb-1">1. Cinemática Exacta (Cierre Vectorial)</p>
+                <p class="font-mono text-xs space-y-1">
+                  <span class="block">r·sin(θ₂) + l·sin(θ₃) = e  ⇒  θ₃ = arcsin((e − r·sinθ₂)/l)</span>
+                  <span class="block">x_B = r·cos(θ₂) + l·cos(θ₃)</span>
+                  <span class="block">ω₃ = −(r·ω₂·cosθ₂) / (l·cosθ₃)</span>
+                  <span class="block">v_B = −r·ω₂·sinθ₂ − l·ω₃·sinθ₃</span>
+                  <span class="block">α₃ = [r·ω₂²·sinθ₂ − r·α₂·cosθ₂ + l·ω₃²·sinθ₃] / (l·cosθ₃)</span>
+                  <span class="block">a_B = −r·α₂·sinθ₂ − r·ω₂²·cosθ₂ − l·α₃·sinθ₃ − l·ω₃²·cosθ₃</span>
+                </p>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+                <p class="font-bold text-eafit-navy dark:text-sky-300 mb-1">2. Cinética de Newton-Euler (Sistema 8×8)</p>
+                <p class="text-xs mb-1">Centros de masa en el punto medio (<span class="font-math">I<sub>G</sub> = mL²/12</span>). Ecuaciones acopladas:</p>
+                <p class="font-mono text-[11px] space-y-0.5">
+                  <span class="block">• Manivela (2): ∑F = m₂·a_G2 ; ∑M_G2 + T₁₂ = I_G2·α₂</span>
+                  <span class="block">• Biela (3):    ∑F = m₃·a_G3 ; ∑M_G3 = I_G3·α₃</span>
+                  <span class="block">• Corredera (4): F₃₄x − F_ext = m₄·a_B ; F₃₄y + N₁₄ − m₄g = 0</span>
+                  <span class="block text-eafit-cyan font-semibold mt-1">Incógnitas: {F₁₂x, F₁₂y, F₂₃x, F₂₃y, F₃₄x, F₃₄y, N₁₄, T₁₂}</span>
+                </p>
+              </div>
+            </div>
+          `,
+          challenges: [
+            {
+              q: '1. Efecto de la velocidad angular:',
+              text: 'Fije F_ext = 0 N y g = 0 m/s². Observe el Torque pico T₁₂ a ω₂ = 20 rad/s. Duplique ω₂ a 40 rad/s: ¿en qué factor aumenta el torque inercial máximo y por qué?'
+            },
+            {
+              q: '2. Relación biela/manivela (λ = r/l):',
+              text: 'Reduzca la longitud de la biela l hasta acercarse a 1.5·r. Observe cómo la curva de aceleración a_B pierde simetría armónica debido al segundo armónico (cos 2θ₂).'
+            },
+            {
+              q: '3. Puntos Muertos (PMS y PMI):',
+              text: 'Pause la simulación y lleve θ₂ a 0° y 180°. Verifique que v_B = 0 m/s mientras que |a_B| alcanza valores extremos.'
+            }
+          ]
+        },
+
+        fourBar: {
+          name: 'Cuatro Barras Articuladas',
+          angleLabel: 'θ₂',
+          params: [
+            { id: 'L1', label: 'Eslabón fijo / bancada (L₁)', min: 0.15, max: 0.60, step: 0.01, value: 0.35, unit: 'm', group: 'Geometría (Grashof)' },
+            { id: 'L2', label: 'Manivela entrada (L₂)', min: 0.05, max: 0.30, step: 0.005, value: 0.12, unit: 'm', group: 'Geometría (Grashof)' },
+            { id: 'L3', label: 'Acoplador / biela (L₃)', min: 0.15, max: 0.60, step: 0.01, value: 0.32, unit: 'm', group: 'Geometría (Grashof)' },
+            { id: 'L4', label: 'Balancín salida (L₄)', min: 0.10, max: 0.50, step: 0.01, value: 0.26, unit: 'm', group: 'Geometría (Grashof)' },
+            { id: 'omega2', label: 'Velocidad angular (ω₂)', min: -40, max: 40, step: 1, value: 15, unit: 'rad/s', group: 'Cinemática' },
+            { id: 'alpha2', label: 'Aceleración angular (α₂)', min: -100, max: 100, step: 5, value: 0, unit: 'rad/s²', group: 'Cinemática' },
+            { id: 'm2', label: 'Masa manivela (m₂)', min: 0.2, max: 10, step: 0.2, value: 1.2, unit: 'kg', group: 'Inercia y Cargas' },
+            { id: 'm3', label: 'Masa acoplador (m₃)', min: 0.2, max: 15, step: 0.2, value: 2.4, unit: 'kg', group: 'Inercia y Cargas' },
+            { id: 'm4', label: 'Masa balancín (m₄)', min: 0.2, max: 15, step: 0.2, value: 2.0, unit: 'kg', group: 'Inercia y Cargas' },
+            { id: 'T4', label: 'Torque carga balancín (T₄)', min: -80, max: 80, step: 2, value: -15, unit: 'N·m', group: 'Inercia y Cargas' },
+            { id: 'g', label: 'Gravedad (g)', min: 0, max: 9.81, step: 9.81, value: 9.81, unit: 'm/s²', group: 'Inercia y Cargas' }
+          ],
+          plotOptions: [
+            { id: 'theta4Deg', label: 'Ángulo balancín θ₄ (°)', color: '#0284C7' },
+            { id: 'theta3Deg', label: 'Ángulo acoplador θ₃ (°)', color: '#003366' },
+            { id: 'omega4', label: 'Vel. angular balancín ω₄ (rad/s)', color: '#059669' },
+            { id: 'omega3', label: 'Vel. angular acoplador ω₃ (rad/s)', color: '#0D9488' },
+            { id: 'alpha4', label: 'Acel. angular balancín α₄ (rad/s²)', color: '#E11D48' },
+            { id: 'alpha3', label: 'Acel. angular acoplador α₃ (rad/s²)', color: '#D97706' },
+            { id: 'T2', label: 'Torque motor T₂ (N·m)', color: '#7C3AED' },
+            { id: 'F12mag', label: 'Reacción pivote O₂ |F₁₂| (N)', color: '#2563EB' },
+            { id: 'F14mag', label: 'Reacción pivote O₄ |F₁₄| (N)', color: '#EA580C' }
+          ],
+          defaultPlots: ['theta4Deg', 'omega4', 'T2'],
+          mathHTML: `
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+                <p class="font-bold text-eafit-navy dark:text-sky-300 mb-1">1. Ley de Grashof y Ecuaciones de Freudenstein</p>
+                <p class="font-mono text-xs space-y-1">
+                  <span class="block">Condición Grashof: s + l ≤ p + q</span>
+                  <span class="block">L₂·e^(iθ₂) + L₃·e^(iθ₃) − L₄·e^(iθ₄) − L₁ = 0</span>
+                  <span class="block">ω₃ = (L₂·ω₂·sin(θ₄−θ₂)) / (L₃·sin(θ₃−θ₄))</span>
+                  <span class="block">ω₄ = (L₂·ω₂·sin(θ₃−θ₂)) / (L₄·sin(θ₃−θ₄))</span>
+                  <span class="block text-rose-600 dark:text-rose-400">Singularidad (Toggle) si sin(θ₃ − θ₄) → 0</span>
+                </p>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+                <p class="font-bold text-eafit-navy dark:text-sky-300 mb-1">2. Sistema Matricial Newton-Euler (9×9)</p>
+                <p class="text-xs mb-1">Tres cuerpos rígidos en movimiento plano (3 ecuaciones por cuerpo):</p>
+                <p class="font-mono text-[11px] space-y-0.5">
+                  <span class="block">• Eslabón 2: F₁₂ + F₃₂ = m₂·a_G2 ; M_G2 + T₂ = I_G2·α₂</span>
+                  <span class="block">• Eslabón 3: F₂₃ + F₄₃ = m₃·a_G3 ; M_G3 = I_G3·α₃</span>
+                  <span class="block">• Eslabón 4: F₃₄ + F₁₄ = m₄·a_G4 ; M_G4 + T₄ = I_G4·α₄</span>
+                  <span class="block text-eafit-cyan font-semibold mt-1">Incógnitas: {F₁₂x, F₁₂y, F₂₃x, F₂₃y, F₃₄x, F₃₄y, F₁₄x, F₁₄y, T₂}</span>
+                </p>
+              </div>
+            </div>
+          `,
+          challenges: [
+            {
+              q: '1. Criterio de Grashof (Manivela-Balancín vs. Doble Balancín):',
+              text: 'Aumente L₂ a 0.25 m dejando L₁=0.35, L₃=0.32, L₄=0.26 m. Verifique en el banner superior el cambio de clasificación de Grashof y observe los puntos de bloqueo (toggle).'
+            },
+            {
+              q: '2. Ventaja Mecánica y Ángulo de Transmisión:',
+              text: 'Identifique en qué ángulo θ₂ el ángulo entre biela y balancín se acerca a 0° o 180°. Observe cómo se disparan las fuerzas internas F₂₃ y F₃₄.'
+            },
+            {
+              q: '3. Retorno Rápido en Cuatro Barras:',
+              text: 'Compare el rango de Δθ₂ que tarda el balancín θ₄ en ir de su extremo mínimo al máximo versus su carrera de regreso.'
+            }
+          ]
+        },
+
+        scotchYoke: {
+          name: 'Yugo Escocés (Scotch Yoke)',
+          angleLabel: 'θ₂',
+          params: [
+            { id: 'r', label: 'Radio de manivela (r)', min: 0.05, max: 0.30, step: 0.005, value: 0.14, unit: 'm', group: 'Geometría' },
+            { id: 'omega2', label: 'Velocidad angular (ω₂)', min: -60, max: 60, step: 1, value: 20, unit: 'rad/s', group: 'Cinemática' },
+            { id: 'alpha2', label: 'Aceleración angular (α₂)', min: -200, max: 200, step: 5, value: 0, unit: 'rad/s²', group: 'Cinemática' },
+            { id: 'm2', label: 'Masa manivela (m₂)', min: 0.2, max: 10, step: 0.2, value: 1.5, unit: 'kg', group: 'Inercia y Cargas' },
+            { id: 'm3', label: 'Masa dado deslizante (m₃)', min: 0.1, max: 5, step: 0.1, value: 0.6, unit: 'kg', group: 'Inercia y Cargas' },
+            { id: 'm4', label: 'Masa yugo completo (m₄)', min: 0.5, max: 20, step: 0.5, value: 4.0, unit: 'kg', group: 'Inercia y Cargas' },
+            { id: 'Fext', label: 'Fuerza axial externa (F_ext)', min: -2000, max: 2000, step: 25, value: 300, unit: 'N', group: 'Inercia y Cargas' },
+            { id: 'g', label: 'Gravedad (g)', min: 0, max: 9.81, step: 9.81, value: 9.81, unit: 'm/s²', group: 'Inercia y Cargas' }
+          ],
+          plotOptions: [
+            { id: 'xB', label: 'Posición yugo x_B (m)', color: '#0284C7' },
+            { id: 'vB', label: 'Velocidad yugo v_B (m/s)', color: '#059669' },
+            { id: 'aB', label: 'Aceleración yugo a_B (m/s²)', color: '#E11D48' },
+            { id: 'T12', label: 'Torque motor T₁₂ (N·m)', color: '#7C3AED' },
+            { id: 'F34x', label: 'Fuerza horizontal ranura F₃₄x (N)', color: '#2563EB' },
+            { id: 'N14', label: 'Reacción vertical guías N₁₄ (N)', color: '#EA580C' }
+          ],
+          defaultPlots: ['xB', 'vB', 'aB'],
+          mathHTML: `
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+                <p class="font-bold text-eafit-navy dark:text-sky-300 mb-1">1. Movimiento Armónico Simple Exacto (MAS)</p>
+                <p class="font-mono text-xs space-y-1">
+                  <span class="block">x_B(t) = r · cos(θ₂)</span>
+                  <span class="block">v_B(t) = −r · ω₂ · sin(θ₂)</span>
+                  <span class="block">a_B(t) = −r · ω₂² · cos(θ₂) − r · α₂ · sin(θ₂)</span>
+                  <span class="block text-emerald-700 dark:text-emerald-400">Observación: Sin armónicos superiores (λ → 0)</span>
+                </p>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+                <p class="font-bold text-eafit-navy dark:text-sky-300 mb-1">2. Cinética de Contacto Pasador-Ranura</p>
+                <p class="font-mono text-[11px] space-y-0.5">
+                  <span class="block">• Ranura vertical ideal (sin fricción): F₃₄y = 0</span>
+                  <span class="block">• Yugo (4): F₃₄x − F_ext = m₄ · a_B</span>
+                  <span class="block">• Dado (3): F₂₃x − F₃₄x = m₃ · a_Ax ; F₂₃y − m₃g = m₃ · a_Ay</span>
+                  <span class="block">• Torque motor: T₁₂ = I_G2·α₂ + m₂·a_G2×r_G2 − r_A×F₂₃</span>
+                </p>
+              </div>
+            </div>
+          `,
+          challenges: [
+            {
+              q: '1. Comparación Directa con Biela-Manivela:',
+              text: 'Compare las gráficas de x_B, v_B y a_B del Yugo Escocés con las de la Biela-Manivela para el mismo radio r y ω₂. ¿Por qué las curvas del Yugo Escocés son sinusoidales puras?'
+            },
+            {
+              q: '2. Desgaste en la Ranura Vertical:',
+              text: 'Observe la fuerza normal de contacto entre el pasador y la ranura F₃₄x cuando F_ext = 0 y m₄ = 10 kg. ¿En qué ángulos θ₂ es máxima?'
+            }
+          ]
+        },
+
+        pendulum: {
+          name: 'Péndulo Compuesto / Cuerpo Rígido',
+          angleLabel: 'θ',
+          params: [
+            { id: 'L', label: 'Longitud de la barra (L)', min: 0.20, max: 1.50, step: 0.05, value: 0.80, unit: 'm', group: 'Geometría e Inercia' },
+            { id: 'dG', label: 'Distancia pivote a G (r_G)', min: 0.05, max: 0.75, step: 0.025, value: 0.40, unit: 'm', group: 'Geometría e Inercia' },
+            { id: 'm', label: 'Masa del cuerpo (m)', min: 0.5, max: 25, step: 0.5, value: 5.0, unit: 'kg', group: 'Geometría e Inercia' },
+            { id: 'theta0', label: 'Ángulo inicial liberación (θ₀)', min: -175, max: 175, step: 5, value: 75, unit: '°', group: 'Condiciones Iniciales' },
+            { id: 'omega0', label: 'Vel. angular inicial (ω₀)', min: -15, max: 15, step: 0.5, value: 0, unit: 'rad/s', group: 'Condiciones Iniciales' },
+            { id: 'c', label: 'Amortiguamiento viscoso (c)', min: 0, max: 5, step: 0.1, value: 0.2, unit: 'N·m·s', group: 'Cargas Externas' },
+            { id: 'Text', label: 'Torque externo constante (T_ext)', min: -50, max: 50, step: 1, value: 0, unit: 'N·m', group: 'Cargas Externas' },
+            { id: 'g', label: 'Gravedad (g)', min: 1.0, max: 9.81, step: 0.01, value: 9.81, unit: 'm/s²', group: 'Cargas Externas' }
+          ],
+          plotOptions: [
+            { id: 'thetaDeg', label: 'Posición angular θ (°)', color: '#0284C7' },
+            { id: 'omega', label: 'Velocidad angular ω (rad/s)', color: '#059669' },
+            { id: 'alpha', label: 'Aceleración angular α (rad/s²)', color: '#E11D48' },
+            { id: 'Rmag', label: 'Reacción total pivote |R_O| (N)', color: '#2563EB' },
+            { id: 'Rn', label: 'Reacción normal pivote R_n (N)', color: '#0D9488' },
+            { id: 'Rt', label: 'Reacción tangencial pivote R_t (N)', color: '#D97706' },
+            { id: 'Emec', label: 'Energía Mecánica Total E (J)', color: '#7C3AED' }
+          ],
+          defaultPlots: ['thetaDeg', 'omega', 'Rmag'],
+          mathHTML: `
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+                <p class="font-bold text-eafit-navy dark:text-sky-300 mb-1">1. Ecuación Diferencial del Movimiento (EOM)</p>
+                <p class="font-mono text-xs space-y-1">
+                  <span class="block">I_O = I_G + m·r_G² = (1/12)mL² + m·r_G²</span>
+                  <span class="block">∑M_O = I_O·α ⇒ I_O·θ̈ + c·θ̇ + m·g·r_G·sin(θ) = T_ext</span>
+                  <span class="block">Centro de percusión: l_p = I_O / (m·r_G)</span>
+                  <span class="block text-emerald-700 dark:text-emerald-400">Integración temporal: Runge-Kutta Orden 4 (RK4)</span>
+                </p>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+                <p class="font-bold text-eafit-navy dark:text-sky-300 mb-1">2. Reacciones en el Pivote (Coordenadas n-t)</p>
+                <p class="font-mono text-[11px] space-y-0.5">
+                  <span class="block">• Eje normal (hacia O): R_n − m·g·cos(θ) = m · r_G · ω²</span>
+                  <span class="block">• Eje tangencial: R_t − m·g·sin(θ) = m · r_G · α</span>
+                  <span class="block">• Energía Mecánica: E = ½·I_O·ω² + m·g·r_G·(1 − cosθ)</span>
+                </p>
+              </div>
+            </div>
+          `,
+          challenges: [
+            {
+              q: '1. Conservación de la Energía Mecánica:',
+              text: 'Fije c = 0 y T_ext = 0. Libere la barra desde θ₀ = 90° y grafique "Energía Mecánica Total E (J)" en el Panel 3. Verifique que E permanece constante mientras T y V intercambian energía.'
+            },
+            {
+              q: '2. Reacción en el Pivote al Pasar por la Vertical (θ = 0°):',
+              text: 'Para una barra uniforme pivoteada en un extremo (r_G = L/2) liberada desde reposo en θ₀ = 90°, demuestre analíticamente que R_O(0°) = (5/2)mg y compruébelo en la tabla.'
+            },
+            {
+              q: '3. Centro de Percusión (Punto Dulce):',
+              text: 'Observe el marcador dorado "P" (Centro de Percusión a distancia l_p = I_O/(m·r_G)). Si un impacto ocurre en P, la reacción impulsiva tangencial R_t en el pivote es nula.'
+            }
+          ]
+        },
+
+        geneva: {
+          name: 'Mecanismo de Ginebra (Cruz de Malta)',
+          angleLabel: 'θ₂',
+          params: [
+            { id: 'nSlots', label: 'Número de ranuras (n)', min: 3, max: 8, step: 1, value: 4, unit: 'ranuras', group: 'Geometría de Diseño' },
+            { id: 'r2', label: 'Radio manivela motriz (r₂)', min: 0.04, max: 0.20, step: 0.005, value: 0.10, unit: 'm', group: 'Geometría de Diseño' },
+            { id: 'omega2', label: 'Velocidad angular motriz (ω₂)', min: 1, max: 40, step: 1, value: 10, unit: 'rad/s', group: 'Cinemática' },
+            { id: 'm2', label: 'Masa manivela + disco (m₂)', min: 0.2, max: 10, step: 0.2, value: 1.5, unit: 'kg', group: 'Inercia y Cargas' },
+            { id: 'm3', label: 'Masa rueda de Ginebra (m₃)', min: 0.5, max: 20, step: 0.5, value: 3.0, unit: 'kg', group: 'Inercia y Cargas' },
+            { id: 'Tcarga', label: 'Torque carga en cruz (T_carga)', min: 0, max: 50, step: 1, value: 5, unit: 'N·m', group: 'Inercia y Cargas' }
+          ],
+          plotOptions: [
+            { id: 'theta3Deg', label: 'Posición angular cruz θ₃ (°)', color: '#0284C7' },
+            { id: 'omega3', label: 'Velocidad angular cruz ω₃ (rad/s)', color: '#059669' },
+            { id: 'alpha3', label: 'Aceleración angular cruz α₃ (rad/s²)', color: '#E11D48' },
+            { id: 'J3', label: 'Sobreaceleración / Jerk J₃ (rad/s³)', color: '#D97706' },
+            { id: 'T2', label: 'Torque motor requerido T₂ (N·m)', color: '#7C3AED' },
+            { id: 'Fn', label: 'Fuerza normal ranura F_n (N)', color: '#2563EB' },
+            { id: 'R3mag', label: 'Reacción pivote cruz |R₃| (N)', color: '#EA580C' },
+            { id: 'vRel', label: 'Vel. deslizamiento ranura v_rel (m/s)', color: '#0D9488' },
+            { id: 'aCor', label: 'Aceleración de Coriolis a_cor (m/s²)', color: '#BE185D' }
+          ],
+          defaultPlots: ['theta3Deg', 'alpha3', 'T2'],
+        mathHTML: `
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+                <p class="font-bold text-eafit-navy dark:text-sky-300 mb-1">1. Geometría y Giro Opuesto Activo (|θ₂| ≤ α₀)</p>
+                <p class="font-mono text-xs space-y-1">
+                  <span class="block">β₀ = π/n ; α₀ = π/2 − π/n ; d = r₂/sin(π/n) ; R₃ = r₂/tan(π/n)</span>
+                  <span class="block">μ = r₂/d = sin(π/n) ; s = √(d² + r₂² − 2·d·r₂·cosθ₂)</span>
+                  <span class="block text-emerald-700 dark:text-emerald-400">θ₃ = −atan2(r₂·sinθ₂, d − r₂·cosθ₂) + k·(2π/n)</span>
+                  <span class="block">ω₃ = −ω₂·(μ·cosθ₂ − μ²) / (1 + μ² − 2μ·cosθ₂)</span>
+                  <span class="block">α₃ = −ω₂²·μ(1 − μ²)·sinθ₂ / (1 + μ² − 2μ·cosθ₂)²</span>
+                  <span class="block text-rose-600 dark:text-rose-400">Salto discontinuo en α₃(±α₀) ⇒ Pico de Jerk J₃ en entrada/salida</span>
+                </p>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+                <p class="font-bold text-eafit-navy dark:text-sky-300 mb-1">2. Cinética de Contacto y Potencia Virtual</p>
+                <p class="font-mono text-[11px] space-y-0.5">
+                  <span class="block">• Giro opuesto externo: ω₂ &gt; 0 (CCW) ⇒ ω₃ &lt; 0 (CW) durante enganche</span>
+                  <span class="block">• Euler cruz (3): I₃·α₃ + T_carga·sign(ω₃) = F_n·s</span>
+                  <span class="block">• Torque motor (2): T₂ = (I₃·α₃ + T_carga·sign(ω₃))·(ω₃/ω₂)</span>
+                  <span class="block">• Coriolis: a_cor = 2·ω₃·v_rel (perpendicular a la ranura)</span>
+                  <span class="block text-emerald-700 dark:text-emerald-400">• Fase de reposo (|θ₂| &gt; α₀): ω₃ = 0, α₃ = 0, F_n = 0, T₂ = 0</span>
+                </p>
+              </div>
+            </div>
+          `,
+          challenges: [
+            {
+              q: '1. Sentido de Giro Opuesto y Salto de Aceleración:',
+              text: 'Observe cómo al girar la manivela en sentido antihorario (θ₂ de −α₀ a +α₀), la cruz gira en sentido horario (θ₃ de +β₀ a −β₀) y α₃ presenta un salto finito en los bordes de la zona activa.'
+            },
+            {
+              q: '2. Influencia del Número de Ranuras (n = 3 vs. n = 8):',
+              text: 'Cambie n de 3 a 8 ranuras. Observe cómo se reduce el ángulo activo α₀, disminuye drásticamente el pico de α₃ y el torque motor T₂, y aumenta la fracción de tiempo en reposo τ_reposo = 1/2 + 1/n.'
+            },
+            {
+              q: '3. Verificación por Potencia Virtual:',
+              text: 'En el punto medio del enganche (θ₂ = 0°), verifique que α₃ = 0, por lo que F_n = T_carga / (d − r₂) y la potencia entregada/absorbida cumple T₂·ω₂ = (I₃·α₃ + T_carga·sign(ω₃))·ω₃.'
+            }
+          ]
+        }
+      };
+
+      // =========================================================================
+      // 3. ESTADO GLOBAL DE LA APLICACIÓN
+      // =========================================================================
+      const state = {
+        activeMech: 'sliderCrank',
+        params: {},
+        isPlaying: true,
+        simSpeed: 1.0,
+        theta2Rad: 45 * DEG2RAD,
+        time: 0,
+        pendulumState: {
+          theta: 75 * DEG2RAD,
+          omega: 0
+        },
+        showVel: true,
+        showAcc: true,
+        showForce: true,
+        showTrace: true,
+        explodedFBD: false,
+        darkMode: false,
+        selectedPlots: ['xB', 'vB', 'T12'],
+        cycleData: [],
+        cycleStats: {},
+        currentResult: null
+      };
+
+      function initAllParams() {
+        for (const mechKey of Object.keys(MECHANISMS_CONFIG)) {
+          state.params[mechKey] = {};
+          MECHANISMS_CONFIG[mechKey].params.forEach(p => {
+            state.params[mechKey][p.id] = p.value;
+          });
+        }
+      }
+      initAllParams();
+
+      // =========================================================================
+      // 4. MOTORES DE CÁLCULO CINEMÁTICO Y CINÉTICO EXACTO POR MECANISMO
+      // =========================================================================
+
+      function evaluateSliderCrank(theta2, p) {
+        const { r, l, e, omega2, alpha2, m2, m3, m4, Fext, g } = p;
+        const s2 = Math.sin(theta2);
+        const c2 = Math.cos(theta2);
+
+        const sinTheta3 = (e - r * s2) / l;
+        if (Math.abs(sinTheta3) >= 0.999) {
+          return { valid: false, error: 'Configuración geométrica imposible: |e - r·sin(θ₂)| ≥ l. Aumente la longitud de biela l o reduzca r.' };
+        }
+
+        const theta3 = Math.asin(sinTheta3);
+        const c3 = Math.cos(theta3);
+        const s3 = sinTheta3;
+
+        const xA = r * c2;
+        const yA = r * s2;
+        const xB = xA + l * c3;
+        const yB = e;
+
+        const xG2 = 0.5 * xA;
+        const yG2 = 0.5 * yA;
+        const xG3 = xA + 0.5 * l * c3;
+        const yG3 = yA + 0.5 * l * s3;
+
+        const omega3 = -(r * omega2 * c2) / (l * c3);
+        const vAx = -r * omega2 * s2;
+        const vAy = r * omega2 * c2;
+        const vB = vAx - l * omega3 * s3;
+
+        const vG2x = 0.5 * vAx;
+        const vG2y = 0.5 * vAy;
+        const vG3x = vAx - 0.5 * l * omega3 * s3;
+        const vG3y = vAy + 0.5 * l * omega3 * c3;
+
+        const alpha3 = (r * omega2 * omega2 * s2 - r * alpha2 * c2 + l * omega3 * omega3 * s3) / (l * c3);
+        const aAx = -r * alpha2 * s2 - r * omega2 * omega2 * c2;
+        const aAy = r * alpha2 * c2 - r * omega2 * omega2 * s2;
+        const aB = aAx - l * alpha3 * s3 - l * omega3 * omega3 * c3;
+
+        const aG2x = 0.5 * aAx;
+        const aG2y = 0.5 * aAy;
+        const aG3x = aAx - 0.5 * l * alpha3 * s3 - 0.5 * l * omega3 * omega3 * c3;
+        const aG3y = aAy + 0.5 * l * alpha3 * c3 - 0.5 * l * omega3 * omega3 * s3;
+
+        const IG2 = (1 / 12) * m2 * r * r;
+        const IG3 = (1 / 12) * m3 * l * l;
+
+        const r12x = -0.5 * r * c2, r12y = -0.5 * r * s2;
+        const r32x = 0.5 * r * c2,  r32y = 0.5 * r * s2;
+
+        const r23x = -0.5 * l * c3, r23y = -0.5 * l * s3;
+        const r43x = 0.5 * l * c3,  r43y = 0.5 * l * s3;
+
+        const A = Array.from({ length: 8 }, () => new Array(8).fill(0));
+        const b = new Array(8).fill(0);
+
+        A[0][0] = 1; A[0][2] = -1; b[0] = m2 * aG2x;
+        A[1][1] = 1; A[1][3] = -1; b[1] = m2 * aG2y + m2 * g;
+        A[2][0] = -r12y; A[2][1] = r12x;
+        A[2][2] = r32y;  A[2][3] = -r32x;
+        A[2][7] = 1;
+        b[2] = IG2 * alpha2;
+
+        A[3][2] = 1; A[3][4] = -1; b[3] = m3 * aG3x;
+        A[4][3] = 1; A[4][5] = -1; b[4] = m3 * aG3y + m3 * g;
+        A[5][2] = -r23y; A[5][3] = r23x;
+        A[5][4] = r43y;  A[5][5] = -r43x;
+        b[5] = IG3 * alpha3;
+
+        A[6][4] = 1; b[6] = m4 * aB + Fext;
+        A[7][5] = 1; A[7][6] = 1; b[7] = m4 * g;
+
+        const sol = solveLinearSystem(A, b);
+        if (!sol) return { valid: false, error: 'Sistema de fuerzas singular en esta configuración.' };
+
+        const [F12x, F12y, F23x, F23y, F34x, F34y, N14, T12] = sol;
+
+        return {
+          valid: true,
+          theta2,
+          theta2Deg: normalizeAngleRad(theta2) * RAD2DEG,
+          theta3,
+          theta3Deg: theta3 * RAD2DEG,
+          xA, yA, xB, yB,
+          xG2, yG2, xG3, yG3,
+          omega2, omega3,
+          vAx, vAy, vB,
+          vG2x, vG2y, vG3x, vG3y,
+          alpha2, alpha3,
+          aAx, aAy, aB,
+          aG2x, aG2y, aG3x, aG3y,
+          F12x, F12y, F12mag: Math.hypot(F12x, F12y),
+          F23x, F23y, F23mag: Math.hypot(F23x, F23y),
+          F34x, F34y, F34mag: Math.hypot(F34x, F34y),
+          N14, T12
+        };
+      }
+
+      function checkGrashof(L1, L2, L3, L4) {
+        const arr = [L1, L2, L3, L4].sort((a, b) => a - b);
+        const s = arr[0], p = arr[1], q = arr[2], l = arr[3];
+        const sumSL = s + l;
+        const sumPQ = p + q;
+        const isGrashof = sumSL <= sumPQ + 1e-6;
+        const isChangePoint = Math.abs(sumSL - sumPQ) < 1e-4;
+
+        let type = '';
+        if (isChangePoint) {
+          type = 'Punto de Cambio (s + l = p + q)';
+        } else if (isGrashof) {
+          if (Math.abs(L1 - s) < 1e-6) type = 'Doble Manivela (Eslabón de arrastre)';
+          else if (Math.abs(L2 - s) < 1e-6) type = 'Manivela-Balancín (Grashof)';
+          else if (Math.abs(L4 - s) < 1e-6) type = 'Balancín-Manivela (Grashof)';
+          else type = 'Doble Balancín de Grashof (Acoplador gira 360°)';
+        } else {
+          type = 'No-Grashof (Triple Balancín — Posible bloqueo/toggle)';
+        }
+        return { isGrashof, isChangePoint, s, l, p, q, type };
+      }
+
+      function evaluateFourBar(theta2, p) {
+        const { L1, L2, L3, L4, omega2, alpha2, m2, m3, m4, T4, g } = p;
+        const grashof = checkGrashof(L1, L2, L3, L4);
+
+        const c2 = Math.cos(theta2);
+        const s2 = Math.sin(theta2);
+
+        const xA = L2 * c2;
+        const yA = L2 * s2;
+
+        const dx = L1 - xA;
+        const dy = -yA;
+        const d2 = dx * dx + dy * dy;
+        const d = Math.sqrt(d2);
+
+        if (d > L3 + L4 - 1e-5 || d < Math.abs(L3 - L4) + 1e-5) {
+          return {
+            valid: false,
+            grashof,
+            error: `Bloqueo geométrico (Toggle) en θ₂=${(normalizeAngleRad(theta2)*RAD2DEG).toFixed(1)}°: Los eslabones L₃ y L₄ no alcanzan a cerrar el lazo.`
+          };
+        }
+
+        const a = (L3 * L3 - L4 * L4 + d2) / (2 * d);
+        const h = Math.sqrt(Math.max(0, L3 * L3 - a * a));
+
+        const xm = xA + (a * dx) / d;
+        const ym = yA + (a * dy) / d;
+
+        const xB = xm - (h * dy) / d;
+        const yB = ym + (h * dx) / d;
+
+        const theta3 = Math.atan2(yB - yA, xB - xA);
+        const theta4 = Math.atan2(yB, xB - L1);
+
+        const s3 = Math.sin(theta3), c3 = Math.cos(theta3);
+        const s4 = Math.sin(theta4), c4 = Math.cos(theta4);
+
+        const sin34 = Math.sin(theta3 - theta4);
+        if (Math.abs(sin34) < 1e-3) {
+          return {
+            valid: false,
+            grashof,
+            error: 'Singularidad cinemática (Ángulo de transmisión ≈ 0° o 180°).'
+          };
+        }
+
+        const omega3 = (L2 * omega2 * Math.sin(theta4 - theta2)) / (L3 * sin34);
+        const omega4 = (L2 * omega2 * Math.sin(theta3 - theta2)) / (L4 * sin34);
+
+        const A_acc = L2 * alpha2 * s2 + L2 * omega2 * omega2 * c2 + L3 * omega3 * omega3 * c3 - L4 * omega4 * omega4 * c4;
+        const B_acc = L2 * alpha2 * c2 - L2 * omega2 * omega2 * s2 - L3 * omega3 * omega3 * s3 + L4 * omega4 * omega4 * s4;
+
+        const alpha3 = (A_acc * c4 + B_acc * s4) / (L3 * Math.sin(theta4 - theta3));
+        const alpha4 = (A_acc * c3 + B_acc * s3) / (L4 * Math.sin(theta4 - theta3));
+
+        const vAx = -L2 * omega2 * s2, vAy = L2 * omega2 * c2;
+        const vBx = -L4 * omega4 * s4, vBy = L4 * omega4 * c4;
+
+        const aAx = -L2 * alpha2 * s2 - L2 * omega2 * omega2 * c2;
+        const aAy = L2 * alpha2 * c2 - L2 * omega2 * omega2 * s2;
+        const aBx = -L4 * alpha4 * s4 - L4 * omega4 * omega4 * c4;
+        const aBy = L4 * alpha4 * c4 - L4 * omega4 * omega4 * s4;
+
+        const xG2 = 0.5 * xA, yG2 = 0.5 * yA;
+        const xG3 = 0.5 * (xA + xB), yG3 = 0.5 * (yA + yB);
+        const xG4 = L1 + 0.5 * (xB - L1), yG4 = 0.5 * yB;
+
+        const vG2x = 0.5 * vAx, vG2y = 0.5 * vAy;
+        const vG3x = 0.5 * (vAx + vBx), vG3y = 0.5 * (vAy + vBy);
+        const vG4x = 0.5 * vBx, vG4y = 0.5 * vBy;
+
+        const aG2x = 0.5 * aAx, aG2y = 0.5 * aAy;
+        const aG3x = 0.5 * (aAx + aBx), aG3y = 0.5 * (aAy + aBy);
+        const aG4x = 0.5 * aBx, aG4y = 0.5 * aBy;
+
+        const IG2 = (1 / 12) * m2 * L2 * L2;
+        const IG3 = (1 / 12) * m3 * L3 * L3;
+        const IG4 = (1 / 12) * m4 * L4 * L4;
+
+        const r12x = -0.5 * L2 * c2, r12y = -0.5 * L2 * s2;
+        const r32x = 0.5 * L2 * c2,  r32y = 0.5 * L2 * s2;
+
+        const r23x = -0.5 * L3 * c3, r23y = -0.5 * L3 * s3;
+        const r43x = 0.5 * L3 * c3,  r43y = 0.5 * L3 * s3;
+
+        const r34x = 0.5 * L4 * c4,  r34y = 0.5 * L4 * s4;
+        const r14x = -0.5 * L4 * c4, r14y = -0.5 * L4 * s4;
+
+        const M = Array.from({ length: 9 }, () => new Array(9).fill(0));
+        const rhs = new Array(9).fill(0);
+
+        M[0][0] = 1; M[0][2] = -1; rhs[0] = m2 * aG2x;
+        M[1][1] = 1; M[1][3] = -1; rhs[1] = m2 * aG2y + m2 * g;
+        M[2][0] = -r12y; M[2][1] = r12x;
+        M[2][2] = r32y;  M[2][3] = -r32x;
+        M[2][8] = 1;
+        rhs[2] = IG2 * alpha2;
+
+        M[3][2] = 1; M[3][4] = -1; rhs[3] = m3 * aG3x;
+        M[4][3] = 1; M[4][5] = -1; rhs[4] = m3 * aG3y + m3 * g;
+        M[5][2] = -r23y; M[5][3] = r23x;
+        M[5][4] = r43y;  M[5][5] = -r43x;
+        rhs[5] = IG3 * alpha3;
+
+        M[6][4] = 1; M[6][6] = 1; rhs[6] = m4 * aG4x;
+        M[7][5] = 1; M[7][7] = 1; rhs[7] = m4 * aG4y + m4 * g;
+        M[8][4] = -r34y; M[8][5] = r34x;
+        M[8][6] = -r14y; M[8][7] = r14x;
+        rhs[8] = IG4 * alpha4 - T4;
+
+        const sol = solveLinearSystem(M, rhs);
+        if (!sol) return { valid: false, grashof, error: 'Sistema de fuerzas singular.' };
+
+        const [F12x, F12y, F23x, F23y, F34x, F34y, F14x, F14y, T2] = sol;
+
+        return {
+          valid: true,
+          grashof,
+          theta2,
+          theta2Deg: normalizeAngleRad(theta2) * RAD2DEG,
+          theta3, theta3Deg: theta3 * RAD2DEG,
+          theta4, theta4Deg: theta4 * RAD2DEG,
+          xA, yA, xB, yB,
+          xG2, yG2, xG3, yG3, xG4, yG4,
+          omega2, omega3, omega4,
+          vAx, vAy, vBx, vBy,
+          vG2x, vG2y, vG3x, vG3y, vG4x, vG4y,
+          alpha2, alpha3, alpha4,
+          aAx, aAy, aBx, aBy,
+          aG2x, aG2y, aG3x, aG3y, aG4x, aG4y,
+          F12x, F12y, F12mag: Math.hypot(F12x, F12y),
+          F23x, F23y, F23mag: Math.hypot(F23x, F23y),
+          F34x, F34y, F34mag: Math.hypot(F34x, F34y),
+          F14x, F14y, F14mag: Math.hypot(F14x, F14y),
+          T2
+        };
+      }
+
+      function evaluateScotchYoke(theta2, p) {
+        const { r, omega2, alpha2, m2, m3, m4, Fext, g } = p;
+        const c2 = Math.cos(theta2);
+        const s2 = Math.sin(theta2);
+
+        const xA = r * c2;
+        const yA = r * s2;
+        const xB = xA;
+        const yB = 0;
+
+        const vAx = -r * omega2 * s2;
+        const vAy = r * omega2 * c2;
+        const vB = vAx;
+
+        const aAx = -r * alpha2 * s2 - r * omega2 * omega2 * c2;
+        const aAy = r * alpha2 * c2 - r * omega2 * omega2 * s2;
+        const aB = aAx;
+
+        const xG2 = 0.5 * xA, yG2 = 0.5 * yA;
+        const aG2x = 0.5 * aAx, aG2y = 0.5 * aAy;
+        const IG2 = (1 / 12) * m2 * r * r;
+
+        const F34x = m4 * aB + Fext;
+        const F34y = 0;
+        const N14 = m4 * g;
+
+        const F23x = F34x + m3 * aAx;
+        const F23y = m3 * aAy + m3 * g;
+
+        const F12x = F23x + m2 * aG2x;
+        const F12y = F23y + m2 * aG2y + m2 * g;
+
+        const r12x = -0.5 * xA, r12y = -0.5 * yA;
+        const r32x = 0.5 * xA,  r32y = 0.5 * yA;
+        const M_F12 = r12x * F12y - r12y * F12x;
+        const M_F23 = r32x * (-F23y) - r32y * (-F23x);
+        const T12 = IG2 * alpha2 - M_F12 - M_F23;
+
+        return {
+          valid: true,
+          theta2,
+          theta2Deg: normalizeAngleRad(theta2) * RAD2DEG,
+          xA, yA, xB, yB,
+          xG2, yG2,
+          omega2,
+          vAx, vAy, vB,
+          alpha2,
+          aAx, aAy, aB,
+          aG2x, aG2y,
+          F12x, F12y, F12mag: Math.hypot(F12x, F12y),
+          F23x, F23y, F23mag: Math.hypot(F23x, F23y),
+          F34x, F34y, N14, T12
+        };
+      }
+
+      function evaluatePendulumInstant(theta, omega, p) {
+        const { L, dG, m, c, Text, g } = p;
+        const IG = (1 / 12) * m * L * L;
+        const IO = IG + m * dG * dG;
+        const lp = IO / (m * dG);
+
+        const alpha = (Text - c * omega - m * g * dG * Math.sin(theta)) / IO;
+
+        const s = Math.sin(theta);
+        const cs = Math.cos(theta);
+
+        const xG = dG * s;
+        const yG = -dG * cs;
+        const xEnd = L * s;
+        const yEnd = -L * cs;
+        const xPerc = lp * s;
+        const yPerc = -lp * cs;
+
+        const vG = dG * omega;
+        const vGx = vG * cs;
+        const vGy = vG * s;
+
+        const aGn = dG * omega * omega;
+        const aGt = dG * alpha;
+
+        const aGx = -aGn * s + aGt * cs;
+        const aGy = aGn * cs + aGt * s;
+
+        const Rn = m * g * cs + m * aGn;
+        const Rt = m * g * s + m * aGt;
+
+        const Rx = m * aGx;
+        const Ry = m * aGy + m * g;
+        const Rmag = Math.hypot(Rx, Ry);
+
+        const T_kin = 0.5 * IO * omega * omega;
+        const V_pot = m * g * dG * (1 - cs);
+        const Emec = T_kin + V_pot;
+
+        return {
+          valid: true,
+          theta,
+          thetaDeg: theta * RAD2DEG,
+          omega,
+          alpha,
+          xG, yG, xEnd, yEnd, xPerc, yPerc,
+          lp, IO, IG,
+          vGx, vGy, vG,
+          aGx, aGy, aGn, aGt,
+          Rn, Rt, Rx, Ry, Rmag,
+          T_kin, V_pot, Emec
+        };
+      }
+
+      /**
+       * 4.5 Mecanismo de Ginebra (Cruz de Malta / Geneva Drive)
+       * Convención corregida de giro opuesto:
+       * Cuando la manivela gira en sentido antihorario (+ω2, θ2 de -α0 a +α0),
+       * la rueda de Ginebra gira en sentido horario (-ω3, θ3 de +β0 a -β0):
+       *   θ3 = -atan2(r2·sin(θ2), d - r2·cos(θ2)) + k*(2π/n)
+       */
+      function evaluateGeneva(theta2Raw, p) {
+        let n = Math.round(p.nSlots);
+        if (n === 7) n = 8;
+        const { r2, omega2, m2, m3, Tcarga } = p;
+
+        let theta2 = ((theta2Raw + Math.PI) % (2 * Math.PI));
+        if (theta2 < 0) theta2 += 2 * Math.PI;
+        theta2 -= Math.PI;
+
+        const beta0 = Math.PI / n;
+        const alpha0 = Math.PI * (0.5 - 1 / n);
+        const mu = Math.sin(beta0);
+        const d = r2 / mu;
+        const R3 = r2 / Math.tan(beta0);
+        const rLock = r2 * 0.96;
+
+        const I3 = 0.42 * m3 * R3 * R3;
+        const rG2 = 0.25 * r2;
+
+        const xP = r2 * Math.cos(theta2);
+        const yP = r2 * Math.sin(theta2);
+
+        const vPx = -r2 * omega2 * Math.sin(theta2);
+        const vPy = r2 * omega2 * Math.cos(theta2);
+        const aPx = -r2 * omega2 * omega2 * Math.cos(theta2);
+        const aPy = -r2 * omega2 * omega2 * Math.sin(theta2);
+
+        const isActive = Math.abs(theta2) <= alpha0 + 1e-9;
+
+        let theta3 = 0;
+        let omega3 = 0;
+        let alpha3 = 0;
+        let J3 = 0;
+        let vRel = 0;
+        let aCor = 0;
+        let s = d - r2;
+        let Fn = 0;
+        let T2 = 0;
+        let R3x = 0, R3y = 0;
+        let R2x = -m2 * rG2 * omega2 * omega2 * Math.cos(theta2);
+        let R2y = -m2 * rG2 * omega2 * omega2 * Math.sin(theta2);
+
+        if (isActive) {
+          // Posición angular de la cruz en sentido opuesto al pasador (k = 0 en la ranura activa)
+          theta3 = -Math.atan2(r2 * Math.sin(theta2), d - r2 * Math.cos(theta2));
+          const denom = 1 + mu * mu - 2 * mu * Math.cos(theta2);
+          s = d * Math.sqrt(denom);
+
+          // Derivadas temporales consistentes con el giro opuesto
+          omega3 = -omega2 * (mu * Math.cos(theta2) - mu * mu) / denom;
+          alpha3 = -(omega2 * omega2 * mu * (1 - mu * mu) * Math.sin(theta2)) / (denom * denom);
+          J3 = -(Math.pow(omega2, 3) * mu * (1 - mu * mu) * (denom * Math.cos(theta2) - 4 * mu * Math.pow(Math.sin(theta2), 2))) / Math.pow(denom, 3);
+
+          vRel = (d * r2 * omega2 * Math.sin(theta2)) / s;
+          aCor = 2 * omega3 * vRel;
+
+          // Cinética: Euler en la cruz de Ginebra (con torque de carga oponiéndose a ω3)
+          const loadSign = Math.abs(omega3) > 1e-6 ? Math.sign(omega3) : (theta2 >= 0 ? -1 : 1);
+          const torqueNeeded3 = I3 * alpha3 + Tcarga * loadSign;
+          Fn = torqueNeeded3 / s;
+
+          // Potencia virtual: T2 * omega2 = torqueNeeded3 * omega3
+          T2 = torqueNeeded3 * (omega3 / omega2);
+
+          // Dirección global de la ranura activa desde O3=(d,0) hacia P=(xP, yP)
+          const slotAngleGlobal = Math.atan2(yP, xP - d);
+          // Normal unitaria en el sentido del empuje efectivo sobre la cruz (consistente con el signo de Fn)
+          const signFn = Fn >= 0 ? 1 : -1;
+          const nx = -signFn * Math.sin(slotAngleGlobal);
+          const ny = signFn * Math.cos(slotAngleGlobal);
+          const absFn = Math.abs(Fn);
+
+          R3x = -absFn * nx;
+          R3y = -absFn * ny;
+
+          R2x += absFn * nx;
+          R2y += absFn * ny;
+        } else {
+          // En reposo: si θ2 > +α0 (avanzó en +CCW), la cruz terminó en -β0; si θ2 < -α0, está en +β0
+          theta3 = theta2 > 0 ? -beta0 : beta0;
+          omega3 = 0;
+          alpha3 = 0;
+          J3 = 0;
+          vRel = 0;
+          aCor = 0;
+          Fn = 0;
+          T2 = 0;
+        }
+
+        const tauMov = 0.5 - 1 / n;
+        const tauReposo = 0.5 + 1 / n;
+
+        return {
+          valid: true,
+          n,
+          isActive,
+          theta2,
+          theta2Deg: theta2 * RAD2DEG,
+          alpha0Deg: alpha0 * RAD2DEG,
+          beta0Deg: beta0 * RAD2DEG,
+          theta3,
+          theta3Deg: theta3 * RAD2DEG,
+          omega2,
+          omega3,
+          alpha3,
+          J3,
+          vRel,
+          aCor,
+          s,
+          d,
+          R3,
+          rLock,
+          r2,
+          xP, yP,
+          vPx, vPy,
+          aPx, aPy,
+          Fn,
+          T2,
+          R2x, R2y, R2mag: Math.hypot(R2x, R2y),
+          R3x, R3y, R3mag: Math.hypot(R3x, R3y),
+          tauMov,
+          tauReposo,
+          I3
+        };
+      }
+
+      function stepPendulumRK4(dt, p) {
+        const { L, dG, m, c, Text, g } = p;
+        const IO = (1 / 12) * m * L * L + m * dG * dG;
+
+        const accFunc = (th, om) => (Text - c * om - m * g * dG * Math.sin(th)) / IO;
+
+        let th = state.pendulumState.theta;
+        let om = state.pendulumState.omega;
+
+        const k1_th = om;
+        const k1_om = accFunc(th, om);
+
+        const k2_th = om + 0.5 * dt * k1_om;
+        const k2_om = accFunc(th + 0.5 * dt * k1_th, om + 0.5 * dt * k1_om);
+
+        const k3_th = om + 0.5 * dt * k2_om;
+        const k3_om = accFunc(th + 0.5 * dt * k2_th, om + 0.5 * dt * k2_om);
+
+        const k4_th = om + dt * k3_om;
+        const k4_om = accFunc(th + dt * k3_th, om + dt * k3_om);
+
+        th += (dt / 6) * (k1_th + 2 * k2_th + 2 * k3_th + k4_th);
+        om += (dt / 6) * (k1_om + 2 * k2_om + 2 * k3_om + k4_om);
+
+        state.pendulumState.theta = th;
+        state.pendulumState.omega = om;
+      }
+
+      // =========================================================================
+      // 5. PRE-CÁLCULO DEL CICLO COMPLETO PARA GRÁFICAS Y CSV
+      // =========================================================================
+      function computeFullCycle() {
+        const mech = state.activeMech;
+        const p = state.params[mech];
+        const data = [];
+        const stats = {};
+
+        const plotOpts = MECHANISMS_CONFIG[mech].plotOptions;
+        plotOpts.forEach(opt => {
+          stats[opt.id] = { min: Infinity, max: -Infinity };
+        });
+
+        if (mech === 'pendulum') {
+          const dt = 0.01;
+          let th = p.theta0 * DEG2RAD;
+          let om = p.omega0;
+          const IO = (1 / 12) * p.m * p.L * p.L + p.m * p.dG * p.dG;
+          const accFunc = (t, w) => (p.Text - p.c * w - p.m * p.g * p.dG * Math.sin(t)) / IO;
+
+          for (let i = 0; i <= 360; i++) {
+            const tSec = i * dt;
+            const res = evaluatePendulumInstant(th, om, p);
+            res.xAxisVal = tSec;
+            data.push(res);
+
+            plotOpts.forEach(opt => {
+              const val = res[opt.id];
+              if (typeof val === 'number' && isFinite(val)) {
+                if (val < stats[opt.id].min) stats[opt.id].min = val;
+                if (val > stats[opt.id].max) stats[opt.id].max = val;
+              }
+            });
+
+            const k1_t = om, k1_w = accFunc(th, om);
+            const k2_t = om + 0.5 * dt * k1_w, k2_w = accFunc(th + 0.5 * dt * k1_t, om + 0.5 * dt * k1_w);
+            const k3_t = om + 0.5 * dt * k2_w, k3_w = accFunc(th + 0.5 * dt * k2_t, om + 0.5 * dt * k2_w);
+            const k4_t = om + dt * k3_w, k4_w = accFunc(th + dt * k3_t, om + dt * k3_w);
+            th += (dt / 6) * (k1_t + 2 * k2_t + 2 * k3_t + k4_t);
+            om += (dt / 6) * (k1_w + 2 * k2_w + 2 * k3_w + k4_w);
+          }
+        } else if (mech === 'geneva') {
+          for (let deg = -180; deg <= 180; deg += 1) {
+            const rad = deg * DEG2RAD;
+            const res = evaluateGeneva(rad, p);
+            res.xAxisVal = deg;
+            data.push(res);
+
+            if (res.valid) {
+              plotOpts.forEach(opt => {
+                const val = res[opt.id];
+                if (typeof val === 'number' && isFinite(val)) {
+                  if (val < stats[opt.id].min) stats[opt.id].min = val;
+                  if (val > stats[opt.id].max) stats[opt.id].max = val;
+                }
+              });
+            }
+          }
+        } else {
+          for (let deg = 0; deg <= 360; deg += 1) {
+            const rad = deg * DEG2RAD;
+            let res;
+            if (mech === 'sliderCrank') res = evaluateSliderCrank(rad, p);
+            else if (mech === 'fourBar') res = evaluateFourBar(rad, p);
+            else if (mech === 'scotchYoke') res = evaluateScotchYoke(rad, p);
+
+            res.xAxisVal = deg;
+            data.push(res);
+
+            if (res.valid) {
+              plotOpts.forEach(opt => {
+                const val = res[opt.id];
+                if (typeof val === 'number' && isFinite(val)) {
+                  if (val < stats[opt.id].min) stats[opt.id].min = val;
+                  if (val > stats[opt.id].max) stats[opt.id].max = val;
+                }
+              });
+            }
+          }
+        }
+
+        state.cycleData = data;
+        state.cycleStats = stats;
+      }
+
+      // =========================================================================
+      // 6. DIBUJO TÉCNICO DE INGENIERÍA EN CANVAS 1 (ALTA RESOLUCIÓN)
+      // =========================================================================
+      const simCanvas = document.getElementById('sim-canvas');
+      const simCtx = simCanvas.getContext('2d');
+
+      function setupHiDPICanvas(canvas, ctx) {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+        canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { width: rect.width, height: rect.height };
+      }
+
+      function drawGrid(ctx, w, h, isDark) {
+        ctx.save();
+        ctx.strokeStyle = isDark ? 'rgba(148, 163, 184, 0.08)' : 'rgba(15, 23, 42, 0.06)';
+        ctx.lineWidth = 1;
+        const step = 30;
+        for (let x = 0; x < w; x += step) {
+          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+        }
+        for (let y = 0; y < h; y += step) {
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function drawGroundPivot(ctx, x, y, label, isDark) {
+        ctx.save();
+        ctx.fillStyle = isDark ? '#334155' : '#CBD5E1';
+        ctx.strokeStyle = isDark ? '#94A3B8' : '#334155';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x - 13, y + 20);
+        ctx.lineTo(x + 13, y + 20);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(x - 18, y + 20);
+        ctx.lineTo(x + 18, y + 20);
+        ctx.stroke();
+        for (let i = -14; i <= 14; i += 7) {
+          ctx.beginPath();
+          ctx.moveTo(x + i, y + 20);
+          ctx.lineTo(x + i - 5, y + 27);
+          ctx.stroke();
+        }
+
+        ctx.fillStyle = '#FFD100';
+        ctx.beginPath();
+        ctx.arc(x, y, 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        if (label) {
+          ctx.fillStyle = isDark ? '#F8FAFC' : '#003366';
+          ctx.font = 'bold 12px Inter, sans-serif';
+          ctx.fillText(label, x - 24, y - 10);
+        }
+        ctx.restore();
+      }
+
+      function drawRigidLink(ctx, x1, y1, x2, y2, thickness, fillCol, strokeCol) {
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        const len = Math.hypot(dx, dy);
+        if (len < 1) return;
+        const angle = Math.atan2(dy, dx);
+
+        ctx.save();
+        ctx.translate(x1, y1);
+        ctx.rotate(angle);
+
+        ctx.fillStyle = fillCol;
+        ctx.strokeStyle = strokeCol;
+        ctx.lineWidth = 2;
+
+        const r = thickness / 2;
+        ctx.beginPath();
+        ctx.arc(0, 0, r, Math.PI / 2, -Math.PI / 2);
+        ctx.lineTo(len, -r);
+        ctx.arc(len, 0, r, -Math.PI / 2, Math.PI / 2);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath(); ctx.arc(0, 0, 4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.arc(len, 0, 4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+        ctx.restore();
+      }
+
+      function drawCenterOfMass(ctx, x, y, label, isDark) {
+        ctx.save();
+        const r = 6;
+        ctx.translate(x, y);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+
+        ctx.fillStyle = '#0F172A';
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, r, 0, Math.PI / 2); ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, r, Math.PI, 1.5 * Math.PI); ctx.closePath(); ctx.fill();
+
+        ctx.strokeStyle = isDark ? '#F8FAFC' : '#0F172A';
+        ctx.lineWidth = 1.3;
+        ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.stroke();
+
+        if (label) {
+          ctx.fillStyle = isDark ? '#CBD5E1' : '#334155';
+          ctx.font = 'bold 11px Inter, sans-serif';
+          ctx.fillText(label, 8, -6);
+        }
+        ctx.restore();
+      }
+
+      function drawVector(ctx, x, y, vx, vy, color, label) {
+        const mag = Math.hypot(vx, vy);
+        if (mag < 3) return;
+        const maxLen = 85;
+        let dx = vx;
+        let dy = vy;
+        if (mag > maxLen) {
+          dx = (vx / mag) * maxLen;
+          dy = (vy / mag) * maxLen;
+        }
+        const ex = x + dx;
+        const ey = y + dy;
+        const angle = Math.atan2(dy, dx);
+
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = 2.4;
+
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(ex, ey);
+        ctx.stroke();
+
+        const head = 8;
+        ctx.beginPath();
+        ctx.moveTo(ex, ey);
+        ctx.lineTo(ex - head * Math.cos(angle - Math.PI / 6), ey - head * Math.sin(angle - Math.PI / 6));
+        ctx.lineTo(ex - head * Math.cos(angle + Math.PI / 6), ey - head * Math.sin(angle + Math.PI / 6));
+        ctx.closePath();
+        ctx.fill();
+
+        if (label) {
+          ctx.font = 'bold 11px JetBrains Mono, monospace';
+          ctx.fillText(label, ex + 5, ey - 4);
+        }
+        ctx.restore();
+      }
+
+      /**
+       * Dibuja una flecha curva de torque o aceleración angular.
+       * En Canvas (eje Y hacia abajo):
+       *  - Un giro antihorario en el mundo (+CCW) corresponde a ángulo decreciente en Canvas.
+       *  - Un giro horario en el mundo (-CW) corresponde a ángulo creciente en Canvas.
+       */
+      function drawCurvedTorqueArrow(ctx, x, y, radius, torqueVal, color, label) {
+        if (Math.abs(torqueVal) < 0.05) return;
+        const ccwWorld = torqueVal > 0;
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = 2.5;
+
+        const startAngle = ccwWorld ? -0.4 : 0.4;
+        const endAngle = ccwWorld ? -2.4 : 2.4;
+        ctx.beginPath();
+        ctx.arc(x, y, radius, startAngle, endAngle, ccwWorld);
+        ctx.stroke();
+
+        const tipX = x + radius * Math.cos(endAngle);
+        const tipY = y + radius * Math.sin(endAngle);
+        const tangent = endAngle + (ccwWorld ? -Math.PI / 2 : Math.PI / 2);
+        const head = 7;
+        ctx.beginPath();
+        ctx.moveTo(tipX, tipY);
+        ctx.lineTo(tipX - head * Math.cos(tangent - 0.5), tipY - head * Math.sin(tangent - 0.5));
+        ctx.lineTo(tipX - head * Math.cos(tangent + 0.5), tipY - head * Math.sin(tangent + 0.5));
+        ctx.closePath();
+        ctx.fill();
+
+        if (label) {
+          ctx.font = 'bold 11px JetBrains Mono, monospace';
+          ctx.fillText(label, x - radius - 10, y - radius - 6);
+        }
+        ctx.restore();
+      }
+
+      function renderSimulationCanvas() {
+        const { width: w, height: h } = setupHiDPICanvas(simCanvas, simCtx);
+        const isDark = state.darkMode;
+        simCtx.clearRect(0, 0, w, h);
+        drawGrid(simCtx, w, h, isDark);
+
+        const mech = state.activeMech;
+        const p = state.params[mech];
+        const res = state.currentResult;
+
+        if (!res || !res.valid) {
+          simCtx.fillStyle = '#E11D48';
+          simCtx.font = 'bold 14px Inter, sans-serif';
+          simCtx.textAlign = 'center';
+          simCtx.fillText(res?.error || 'Configuración fuera de rango geométrico.', w / 2, h / 2);
+          simCtx.textAlign = 'left';
+          return;
+        }
+
+        let maxSpan = 0.6;
+        if (mech === 'sliderCrank') maxSpan = (p.r + p.l) * 1.35;
+        else if (mech === 'fourBar') maxSpan = Math.max(p.L1, p.L2 + p.L3, p.L4) * 1.45;
+        else if (mech === 'scotchYoke') maxSpan = p.r * 3.4;
+        else if (mech === 'pendulum') maxSpan = p.L * 2.3;
+        else if (mech === 'geneva') maxSpan = (res.d + res.R3 + res.r2) * 1.25;
+
+        const scale = Math.min(w, h) / maxSpan;
+        document.getElementById('scale-info').textContent = `Escala: ${scale.toFixed(0)} px/m | Gᵢ: Centro de Masa`;
+
+        if (mech === 'sliderCrank') {
+          const ox = w * 0.25;
+          const oy = h * 0.54;
+          const toX = x => ox + x * scale;
+          const toY = y => oy - y * scale;
+
+          if (state.showTrace) {
+            simCtx.save();
+            simCtx.strokeStyle = 'rgba(245, 158, 11, 0.45)';
+            simCtx.setLineDash([5, 5]);
+            simCtx.lineWidth = 1.5;
+            simCtx.beginPath();
+            simCtx.arc(toX(0), toY(0), p.r * scale, 0, Math.PI * 2);
+            simCtx.stroke();
+
+            simCtx.beginPath();
+            simCtx.moveTo(toX(p.l - p.r - 0.05), toY(p.e));
+            simCtx.lineTo(toX(p.l + p.r + 0.05), toY(p.e));
+            simCtx.stroke();
+            simCtx.restore();
+          }
+
+          const exp2 = state.explodedFBD ? { dx: -35, dy: -28 } : { dx: 0, dy: 0 };
+          const exp3 = state.explodedFBD ? { dx: 12, dy: -42 } : { dx: 0, dy: 0 };
+          const exp4 = state.explodedFBD ? { dx: 55, dy: 0 } : { dx: 0, dy: 0 };
+
+          if (!state.explodedFBD) {
+            drawGroundPivot(simCtx, toX(0), toY(0), 'O₂', isDark);
+            simCtx.save();
+            simCtx.strokeStyle = isDark ? '#64748B' : '#94A3B8';
+            simCtx.lineWidth = 2;
+            const guideY = toY(p.e);
+            simCtx.beginPath();
+            simCtx.moveTo(toX(p.l - p.r - 0.04), guideY - 19);
+            simCtx.lineTo(toX(p.l + p.r + 0.06), guideY - 19);
+            simCtx.moveTo(toX(p.l - p.r - 0.04), guideY + 19);
+            simCtx.lineTo(toX(p.l + p.r + 0.06), guideY + 19);
+            simCtx.stroke();
+            simCtx.restore();
+          }
+
+          drawRigidLink(simCtx, toX(0) + exp2.dx, toY(0) + exp2.dy, toX(res.xA) + exp2.dx, toY(res.yA) + exp2.dy, 15, 'rgba(0, 51, 102, 0.85)', '#003366');
+          drawCenterOfMass(simCtx, toX(res.xG2) + exp2.dx, toY(res.yG2) + exp2.dy, 'G₂', isDark);
+
+          drawRigidLink(simCtx, toX(res.xA) + exp3.dx, toY(res.yA) + exp3.dy, toX(res.xB) + exp3.dx, toY(res.yB) + exp3.dy, 13, 'rgba(2, 132, 199, 0.80)', '#0369A1');
+          drawCenterOfMass(simCtx, toX(res.xG3) + exp3.dx, toY(res.yG3) + exp3.dy, 'G₃', isDark);
+
+          const px = toX(res.xB) + exp4.dx;
+          const py = toY(res.yB) + exp4.dy;
+          simCtx.save();
+          simCtx.fillStyle = isDark ? '#334155' : '#E2E8F0';
+          simCtx.strokeStyle = '#003366';
+          simCtx.lineWidth = 2.2;
+          simCtx.beginPath();
+          simCtx.roundRect(px - 24, py - 16, 48, 32, 6);
+          simCtx.fill();
+          simCtx.stroke();
+          drawCenterOfMass(simCtx, px, py, 'B (G₄)', isDark);
+          simCtx.restore();
+
+          const vScale = 14;
+          const aScale = 0.65;
+          if (state.showVel) {
+            drawVector(simCtx, toX(res.xA) + exp2.dx, toY(res.yA) + exp2.dy, res.vAx * vScale, -res.vAy * vScale, '#10B981', 'v_A');
+            drawVector(simCtx, px, py, res.vB * vScale, 0, '#10B981', 'v_B');
+          }
+          if (state.showAcc) {
+            drawVector(simCtx, toX(res.xA) + exp2.dx, toY(res.yA) + exp2.dy, res.aAx * aScale, -res.aAy * aScale, '#F43F5E', 'a_A');
+            drawVector(simCtx, toX(res.xG3) + exp3.dx, toY(res.yG3) + exp3.dy, res.aG3x * aScale, -res.aG3y * aScale, '#F43F5E', 'a_G3');
+            drawVector(simCtx, px, py, res.aB * aScale, 0, '#F43F5E', 'a_B');
+          }
+
+          const fScale = 0.08;
+          if (state.showForce || state.explodedFBD) {
+            drawCurvedTorqueArrow(simCtx, toX(0) + exp2.dx, toY(0) + exp2.dy, 26, res.T12, '#7C3AED', `T₁₂=${res.T12.toFixed(1)}Nm`);
+            if (Math.abs(p.Fext) > 1) {
+              drawVector(simCtx, px + 26, py, -p.Fext * fScale, 0, '#EA580C', `F_ext`);
+            }
+            if (state.explodedFBD) {
+              drawVector(simCtx, toX(0) + exp2.dx, toY(0) + exp2.dy, res.F12x * fScale, -res.F12y * fScale, '#0284C7', 'F₁₂');
+              drawVector(simCtx, toX(res.xA) + exp2.dx, toY(res.yA) + exp2.dy, -res.F23x * fScale, res.F23y * fScale, '#0284C7', 'F₃₂');
+              drawVector(simCtx, toX(res.xA) + exp3.dx, toY(res.yA) + exp3.dy, res.F23x * fScale, -res.F23y * fScale, '#0284C7', 'F₂₃');
+              drawVector(simCtx, toX(res.xB) + exp3.dx, toY(res.yB) + exp3.dy, -res.F34x * fScale, res.F34y * fScale, '#0284C7', 'F₄₃');
+              drawVector(simCtx, px, py, res.F34x * fScale, -res.F34y * fScale, '#0284C7', 'F₃₄');
+              drawVector(simCtx, px, py + 18, 0, -res.N14 * fScale, '#D97706', 'N₁₄');
+            } else {
+              drawVector(simCtx, toX(0), toY(0), res.F12x * fScale, -res.F12y * fScale, '#0284C7', 'F₁₂');
+              drawVector(simCtx, px, py + 18, 0, -res.N14 * fScale, '#D97706', 'N₁₄');
+            }
+          }
+
+        } else if (mech === 'fourBar') {
+          const ox = w * 0.28;
+          const oy = h * 0.62;
+          const toX = x => ox + x * scale;
+          const toY = y => oy - y * scale;
+
+          if (state.showTrace) {
+            simCtx.save();
+            simCtx.strokeStyle = 'rgba(245, 158, 11, 0.45)';
+            simCtx.setLineDash([5, 5]);
+            simCtx.lineWidth = 1.5;
+            simCtx.beginPath(); simCtx.arc(toX(0), toY(0), p.L2 * scale, 0, Math.PI * 2); simCtx.stroke();
+            simCtx.beginPath(); simCtx.arc(toX(p.L1), toY(0), p.L4 * scale, 0, Math.PI * 2); simCtx.stroke();
+            simCtx.restore();
+          }
+
+          const exp2 = state.explodedFBD ? { dx: -35, dy: 0 } : { dx: 0, dy: 0 };
+          const exp3 = state.explodedFBD ? { dx: 0, dy: -45 } : { dx: 0, dy: 0 };
+          const exp4 = state.explodedFBD ? { dx: 35, dy: 0 } : { dx: 0, dy: 0 };
+
+          if (!state.explodedFBD) {
+            simCtx.save();
+            simCtx.strokeStyle = isDark ? '#475569' : '#94A3B8';
+            simCtx.setLineDash([6, 4]);
+            simCtx.lineWidth = 2;
+            simCtx.beginPath(); simCtx.moveTo(toX(0), toY(0)); simCtx.lineTo(toX(p.L1), toY(0)); simCtx.stroke();
+            simCtx.restore();
+
+            drawGroundPivot(simCtx, toX(0), toY(0), 'O₂', isDark);
+            drawGroundPivot(simCtx, toX(p.L1), toY(0), 'O₄', isDark);
+          }
+
+          drawRigidLink(simCtx, toX(0) + exp2.dx, toY(0) + exp2.dy, toX(res.xA) + exp2.dx, toY(res.yA) + exp2.dy, 14, 'rgba(0,51,102,0.85)', '#003366');
+          drawCenterOfMass(simCtx, toX(res.xG2) + exp2.dx, toY(res.yG2) + exp2.dy, 'G₂', isDark);
+
+          drawRigidLink(simCtx, toX(res.xA) + exp3.dx, toY(res.yA) + exp3.dy, toX(res.xB) + exp3.dx, toY(res.yB) + exp3.dy, 13, 'rgba(2,132,199,0.80)', '#0369A1');
+          drawCenterOfMass(simCtx, toX(res.xG3) + exp3.dx, toY(res.yG3) + exp3.dy, 'G₃', isDark);
+
+          drawRigidLink(simCtx, toX(p.L1) + exp4.dx, toY(0) + exp4.dy, toX(res.xB) + exp4.dx, toY(res.yB) + exp4.dy, 14, 'rgba(13,148,136,0.80)', '#0F766E');
+          drawCenterOfMass(simCtx, toX(res.xG4) + exp4.dx, toY(res.yG4) + exp4.dy, 'G₄', isDark);
+
+          const vScale = 18;
+          const aScale = 1.2;
+          if (state.showVel) {
+            drawVector(simCtx, toX(res.xA) + exp2.dx, toY(res.yA) + exp2.dy, res.vAx * vScale, -res.vAy * vScale, '#10B981', 'v_A');
+            drawVector(simCtx, toX(res.xB) + exp4.dx, toY(res.yB) + exp4.dy, res.vBx * vScale, -res.vBy * vScale, '#10B981', 'v_B');
+          }
+          if (state.showAcc) {
+            drawVector(simCtx, toX(res.xA) + exp2.dx, toY(res.yA) + exp2.dy, res.aAx * aScale, -res.aAy * aScale, '#F43F5E', 'a_A');
+            drawVector(simCtx, toX(res.xB) + exp4.dx, toY(res.yB) + exp4.dy, res.aBx * aScale, -res.aBy * aScale, '#F43F5E', 'a_B');
+          }
+          const fScale = 0.15;
+          if (state.showForce || state.explodedFBD) {
+            drawCurvedTorqueArrow(simCtx, toX(0) + exp2.dx, toY(0) + exp2.dy, 25, res.T2, '#7C3AED', `T₂=${res.T2.toFixed(1)}Nm`);
+            drawCurvedTorqueArrow(simCtx, toX(p.L1) + exp4.dx, toY(0) + exp4.dy, 25, p.T4, '#EA580C', `T₄`);
+            if (state.explodedFBD) {
+              drawVector(simCtx, toX(0) + exp2.dx, toY(0) + exp2.dy, res.F12x * fScale, -res.F12y * fScale, '#0284C7', 'F₁₂');
+              drawVector(simCtx, toX(res.xA) + exp2.dx, toY(res.yA) + exp2.dy, -res.F23x * fScale, res.F23y * fScale, '#0284C7', 'F₃₂');
+              drawVector(simCtx, toX(res.xA) + exp3.dx, toY(res.yA) + exp3.dy, res.F23x * fScale, -res.F23y * fScale, '#0284C7', 'F₂₃');
+              drawVector(simCtx, toX(res.xB) + exp3.dx, toY(res.yB) + exp3.dy, -res.F34x * fScale, res.F34y * fScale, '#0284C7', 'F₄₃');
+              drawVector(simCtx, toX(res.xB) + exp4.dx, toY(res.yB) + exp4.dy, res.F34x * fScale, -res.F34y * fScale, '#0284C7', 'F₃₄');
+              drawVector(simCtx, toX(p.L1) + exp4.dx, toY(0) + exp4.dy, res.F14x * fScale, -res.F14y * fScale, '#0284C7', 'F₁₄');
+            } else {
+              drawVector(simCtx, toX(0), toY(0), res.F12x * fScale, -res.F12y * fScale, '#0284C7', 'F₁₂');
+              drawVector(simCtx, toX(p.L1), toY(0), res.F14x * fScale, -res.F14y * fScale, '#0284C7', 'F₁₄');
+            }
+          }
+
+        } else if (mech === 'scotchYoke') {
+          const ox = w * 0.34;
+          const oy = h * 0.50;
+          const toX = x => ox + x * scale;
+          const toY = y => oy - y * scale;
+
+          const exp2 = state.explodedFBD ? { dx: -35, dy: 0 } : { dx: 0, dy: 0 };
+          const exp4 = state.explodedFBD ? { dx: 45, dy: 0 } : { dx: 0, dy: 0 };
+
+          if (state.showTrace) {
+            simCtx.save();
+            simCtx.strokeStyle = 'rgba(245, 158, 11, 0.45)';
+            simCtx.setLineDash([5, 5]);
+            simCtx.beginPath(); simCtx.arc(toX(0), toY(0), p.r * scale, 0, Math.PI * 2); simCtx.stroke();
+            simCtx.restore();
+          }
+
+          if (!state.explodedFBD) {
+            drawGroundPivot(simCtx, toX(0), toY(0), 'O₂', isDark);
+          }
+
+          const yx = toX(res.xB) + exp4.dx;
+          const yy = toY(0) + exp4.dy;
+          const slotH = p.r * scale * 1.25;
+
+          simCtx.save();
+          simCtx.strokeStyle = '#0369A1';
+          simCtx.fillStyle = isDark ? 'rgba(2,132,199,0.2)' : 'rgba(2,132,199,0.12)';
+          simCtx.lineWidth = 3;
+          simCtx.beginPath();
+          simCtx.roundRect(yx - 12, yy - slotH, 24, slotH * 2, 6);
+          simCtx.fill();
+          simCtx.stroke();
+
+          simCtx.beginPath();
+          simCtx.moveTo(yx + 12, yy);
+          simCtx.lineTo(yx + 120, yy);
+          simCtx.lineWidth = 8;
+          simCtx.stroke();
+
+          simCtx.fillStyle = isDark ? '#334155' : '#CBD5E1';
+          simCtx.lineWidth = 2;
+          simCtx.beginPath();
+          simCtx.roundRect(yx + 115, yy - 15, 36, 30, 5);
+          simCtx.fill();
+          simCtx.stroke();
+          drawCenterOfMass(simCtx, yx + 70, yy, 'G₄', isDark);
+          simCtx.restore();
+
+          drawRigidLink(simCtx, toX(0) + exp2.dx, toY(0) + exp2.dy, toX(res.xA) + exp2.dx, toY(res.yA) + exp2.dy, 14, 'rgba(0,51,102,0.88)', '#003366');
+          drawCenterOfMass(simCtx, toX(res.xG2) + exp2.dx, toY(res.yG2) + exp2.dy, 'G₂', isDark);
+
+          simCtx.save();
+          simCtx.fillStyle = '#FFD100';
+          simCtx.strokeStyle = '#003366';
+          simCtx.lineWidth = 2;
+          simCtx.fillRect(toX(res.xA) + exp2.dx - 8, toY(res.yA) + exp2.dy - 8, 16, 16);
+          simCtx.strokeRect(toX(res.xA) + exp2.dx - 8, toY(res.yA) + exp2.dy - 8, 16, 16);
+          simCtx.restore();
+
+          const vScale = 14;
+          const aScale = 0.65;
+          if (state.showVel) {
+            drawVector(simCtx, toX(res.xA) + exp2.dx, toY(res.yA) + exp2.dy, res.vAx * vScale, -res.vAy * vScale, '#10B981', 'v_A');
+            drawVector(simCtx, yx + 133, yy, res.vB * vScale, 0, '#10B981', 'v_B');
+          }
+          if (state.showAcc) {
+            drawVector(simCtx, toX(res.xA) + exp2.dx, toY(res.yA) + exp2.dy, res.aAx * aScale, -res.aAy * aScale, '#F43F5E', 'a_A');
+            drawVector(simCtx, yx + 133, yy, res.aB * aScale, 0, '#F43F5E', 'a_B');
+          }
+          const fScale = 0.08;
+          if (state.showForce || state.explodedFBD) {
+            drawCurvedTorqueArrow(simCtx, toX(0) + exp2.dx, toY(0) + exp2.dy, 26, res.T12, '#7C3AED', `T₁₂=${res.T12.toFixed(1)}Nm`);
+            drawVector(simCtx, toX(res.xA) + exp4.dx, toY(res.yA) + exp4.dy, res.F34x * fScale, 0, '#0284C7', 'F₃₄x');
+            if (Math.abs(p.Fext) > 1) {
+              drawVector(simCtx, yx + 153, yy, -p.Fext * fScale, 0, '#EA580C', 'F_ext');
+            }
+          }
+
+        } else if (mech === 'pendulum') {
+          const ox = w * 0.50;
+          const oy = h * 0.42;
+          const toX = x => ox + x * scale;
+          const toY = y => oy - y * scale;
+
+          if (state.showTrace) {
+            simCtx.save();
+            simCtx.strokeStyle = 'rgba(245, 158, 11, 0.4)';
+            simCtx.setLineDash([5, 5]);
+            simCtx.beginPath(); simCtx.arc(toX(0), toY(0), p.L * scale, 0, Math.PI * 2); simCtx.stroke();
+            simCtx.restore();
+          }
+
+          simCtx.save();
+          simCtx.strokeStyle = isDark ? 'rgba(148,163,184,0.25)' : 'rgba(100,116,139,0.3)';
+          simCtx.setLineDash([4, 4]);
+          simCtx.beginPath(); simCtx.moveTo(ox, oy); simCtx.lineTo(ox, oy + p.L * scale + 25); simCtx.stroke();
+          simCtx.restore();
+
+          const exp = state.explodedFBD ? { dx: 0, dy: 30 } : { dx: 0, dy: 0 };
+
+          if (!state.explodedFBD) {
+            drawGroundPivot(simCtx, ox, oy, 'O', isDark);
+          }
+
+          drawRigidLink(simCtx, ox + exp.dx, oy + exp.dy, toX(res.xEnd) + exp.dx, toY(res.yEnd) + exp.dy, 18, 'rgba(0,51,102,0.85)', '#003366');
+          drawCenterOfMass(simCtx, toX(res.xG) + exp.dx, toY(res.yG) + exp.dy, 'G', isDark);
+
+          if (p.dG > 0 && res.lp <= p.L * 1.1) {
+            simCtx.save();
+            simCtx.fillStyle = '#FFD100';
+            simCtx.strokeStyle = '#0F172A';
+            simCtx.lineWidth = 1.5;
+            simCtx.beginPath();
+            simCtx.arc(toX(res.xPerc) + exp.dx, toY(res.yPerc) + exp.dy, 5, 0, Math.PI * 2);
+            simCtx.fill();
+            simCtx.stroke();
+            simCtx.fillStyle = isDark ? '#FFD100' : '#B45309';
+            simCtx.font = 'bold 11px Inter, sans-serif';
+            simCtx.fillText('P (Percusión)', toX(res.xPerc) + exp.dx + 8, toY(res.yPerc) + exp.dy + 4);
+            simCtx.restore();
+          }
+
+          const vScale = 22;
+          const aScale = 4.0;
+          if (state.showVel) {
+            drawVector(simCtx, toX(res.xG) + exp.dx, toY(res.yG) + exp.dy, res.vGx * vScale, -res.vGy * vScale, '#10B981', 'v_G');
+          }
+          if (state.showAcc) {
+            drawVector(simCtx, toX(res.xG) + exp.dx, toY(res.yG) + exp.dy, res.aGx * aScale, -res.aGy * aScale, '#F43F5E', 'a_G');
+          }
+          const fScale = 0.6;
+          if (state.showForce || state.explodedFBD) {
+            drawVector(simCtx, ox + exp.dx, oy + exp.dy, res.Rx * fScale, -res.Ry * fScale, '#0284C7', 'R_O');
+            drawVector(simCtx, toX(res.xG) + exp.dx, toY(res.yG) + exp.dy, 0, p.m * p.g * fScale, '#EA580C', 'mg');
+            if (Math.abs(p.Text) > 0.1) {
+              drawCurvedTorqueArrow(simCtx, ox + exp.dx, oy + exp.dy, 28, p.Text, '#7C3AED', `T_ext`);
+            }
+          }
+
+        } else if (mech === 'geneva') {
+          // Mecanismo de Ginebra: O2 a la izquierda, O3 a la derecha a distancia d
+          const totalGeom = res.r2 + res.d + res.R3;
+          const ox2 = w * 0.5 - (totalGeom * 0.5 - res.r2) * scale;
+          const oy2 = h * 0.50;
+          const ox3 = ox2 + res.d * scale;
+          const oy3 = oy2;
+
+          const exp2 = state.explodedFBD ? { dx: -42, dy: 0 } : { dx: 0, dy: 0 };
+          const exp3 = state.explodedFBD ? { dx: 42, dy: 0 } : { dx: 0, dy: 0 };
+
+          // 1. Dibujar Rueda de Ginebra (Cruz de Malta) centrada en (ox3, oy3)
+          // Cuando θ2 > 0 (pasador sube, CCW en mundo), θ3 < 0 (CW en mundo),
+          // en Canvas (Y hacia abajo), giro CW corresponde a ángulo creciente (+theta3).
+          const n = res.n;
+          const R3px = res.R3 * scale;
+          const rLockPx = res.rLock * scale;
+          const dPx = res.d * scale;
+          const slotHalfW = 6;
+          const slotDepth = (res.R3 - (res.d - res.r2) + 0.012) * scale;
+
+          const wheelBaseAngle = Math.PI - res.theta3;
+
+          simCtx.save();
+          simCtx.translate(ox3 + exp3.dx, oy3 + exp3.dy);
+          simCtx.rotate(wheelBaseAngle);
+
+          simCtx.fillStyle = isDark ? 'rgba(2, 132, 199, 0.28)' : 'rgba(2, 132, 199, 0.16)';
+          simCtx.strokeStyle = '#0369A1';
+          simCtx.lineWidth = 2.2;
+
+          simCtx.beginPath();
+          const stepAng = (2 * Math.PI) / n;
+          for (let k = 0; k < n; k++) {
+            const a1 = k * stepAng;
+            const a2 = (k + 1) * stepAng;
+            const midA = 0.5 * (a1 + a2);
+
+            const p1x = R3px * Math.cos(a1 + 0.08);
+            const p1y = R3px * Math.sin(a1 + 0.08);
+            if (k === 0) simCtx.moveTo(p1x, p1y);
+            else simCtx.lineTo(p1x, p1y);
+
+            const cxArc = dPx * Math.cos(midA);
+            const cyArc = dPx * Math.sin(midA);
+            const angStartArc = Math.atan2(p1y - cyArc, p1x - cxArc);
+            const p2x = R3px * Math.cos(a2 - 0.08);
+            const p2y = R3px * Math.sin(a2 - 0.08);
+            const angEndArc = Math.atan2(p2y - cyArc, p2x - cxArc);
+            simCtx.arc(cxArc, cyArc, rLockPx, angStartArc, angEndArc, true);
+
+            const cos2 = Math.cos(a2), sin2 = Math.sin(a2);
+            const nx2 = -sin2, ny2 = cos2;
+            const rInner = Math.max(16, R3px - slotDepth);
+            simCtx.lineTo(R3px * cos2 - slotHalfW * nx2, R3px * sin2 - slotHalfW * ny2);
+            simCtx.lineTo(rInner * cos2 - slotHalfW * nx2, rInner * sin2 - slotHalfW * ny2);
+            simCtx.arc(rInner * cos2, rInner * sin2, slotHalfW, a2 - Math.PI / 2, a2 + Math.PI / 2, true);
+            simCtx.lineTo(R3px * cos2 + slotHalfW * nx2, R3px * sin2 + slotHalfW * ny2);
+          }
+          simCtx.closePath();
+          simCtx.fill();
+          simCtx.stroke();
+
+          simCtx.strokeStyle = '#FFD100';
+          simCtx.lineWidth = 2;
+          simCtx.beginPath();
+          simCtx.moveTo(0, 0);
+          simCtx.lineTo(R3px * 0.9, 0);
+          simCtx.stroke();
+          simCtx.restore();
+
+          // 2. Dibujar Manivela Motriz y Disco de Bloqueo en (ox2, oy2)
+          const r2Px = res.r2 * scale;
+          const pinX = ox2 + exp2.dx + res.xP * scale;
+          const pinY = oy2 + exp2.dy - res.yP * scale;
+
+          simCtx.save();
+          simCtx.translate(ox2 + exp2.dx, oy2 + exp2.dy);
+          simCtx.rotate(-res.theta2);
+
+          simCtx.fillStyle = isDark ? 'rgba(148, 163, 184, 0.25)' : 'rgba(100, 116, 139, 0.18)';
+          simCtx.strokeStyle = isDark ? '#94A3B8' : '#475569';
+          simCtx.lineWidth = 1.8;
+          simCtx.beginPath();
+          const cutAngle = Math.min(1.15, res.alpha0Deg * DEG2RAD * 0.85);
+          simCtx.arc(0, 0, rLockPx, cutAngle, 2 * Math.PI - cutAngle, false);
+          simCtx.arc(r2Px * 0.75, 0, rLockPx * 0.55, Math.PI + 0.8, Math.PI - 0.8, true);
+          simCtx.closePath();
+          simCtx.fill();
+          simCtx.stroke();
+          simCtx.restore();
+
+          drawRigidLink(simCtx, ox2 + exp2.dx, oy2 + exp2.dy, pinX, pinY, 13, 'rgba(0,51,102,0.88)', '#003366');
+
+          simCtx.save();
+          simCtx.fillStyle = res.isActive ? '#E11D48' : '#FFD100';
+          simCtx.strokeStyle = '#FFFFFF';
+          simCtx.lineWidth = 2;
+          simCtx.beginPath();
+          simCtx.arc(pinX, pinY, 5.5, 0, Math.PI * 2);
+          simCtx.fill();
+          simCtx.stroke();
+          simCtx.restore();
+
+          if (!state.explodedFBD) {
+            drawGroundPivot(simCtx, ox2, oy2, 'O₂', isDark);
+            drawGroundPivot(simCtx, ox3, oy3, 'O₃', isDark);
+          }
+
+          if (state.showTrace) {
+            simCtx.save();
+            simCtx.strokeStyle = 'rgba(245, 158, 11, 0.45)';
+            simCtx.setLineDash([4, 4]);
+            simCtx.beginPath(); simCtx.arc(ox2 + exp2.dx, oy2 + exp2.dy, r2Px, 0, Math.PI * 2); simCtx.stroke();
+            simCtx.restore();
+          }
+
+          const vScale = 22;
+          if (state.showVel) {
+            drawVector(simCtx, pinX, pinY, res.vPx * vScale, -res.vPy * vScale, '#10B981', 'v_P');
+          }
+          if (state.showAcc && res.isActive) {
+            drawCurvedTorqueArrow(simCtx, ox3 + exp3.dx, oy3 + exp3.dy, 32, res.alpha3, '#F43F5E', `α₃=${res.alpha3.toFixed(1)}`);
+          }
+
+          const fScale = 0.25;
+          if (state.showForce || state.explodedFBD) {
+            drawCurvedTorqueArrow(simCtx, ox2 + exp2.dx, oy2 + exp2.dy, 25, res.T2, '#7C3AED', `T₂=${res.T2.toFixed(2)}Nm`);
+            if (res.isActive && Math.abs(res.Fn) > 0.05) {
+              const slotGlobal = Math.atan2(res.yP, res.xP - res.d);
+              const signFn = res.Fn >= 0 ? 1 : -1;
+              const nx = -signFn * Math.sin(slotGlobal);
+              const ny = signFn * Math.cos(slotGlobal);
+              const absFn = Math.abs(res.Fn);
+              const pinOnWheelX = ox3 + exp3.dx + (res.xP - res.d) * scale;
+              const pinOnWheelY = oy3 + exp3.dy - res.yP * scale;
+              drawVector(simCtx, pinOnWheelX, pinOnWheelY, absFn * nx * fScale, -absFn * ny * fScale, '#0284C7', `F_n=${res.Fn.toFixed(1)}N`);
+              if (state.explodedFBD) {
+                drawVector(simCtx, pinX, pinY, -absFn * nx * fScale, absFn * ny * fScale, '#0284C7', `-F_n`);
+              }
+            }
+            if (state.explodedFBD) {
+              drawVector(simCtx, ox2 + exp2.dx, oy2 + exp2.dy, res.R2x * fScale, -res.R2y * fScale, '#EA580C', 'R₂');
+              drawVector(simCtx, ox3 + exp3.dx, oy3 + exp3.dy, res.R3x * fScale, -res.R3y * fScale, '#EA580C', 'R₃');
+            }
+          }
+        }
+      }
+
+      // =========================================================================
+      // 7. GRÁFICAS DINÁMICAS SINCRONIZADAS EN CANVAS 2 (3 PANELES APILADOS)
+      // =========================================================================
+      const chartsCanvas = document.getElementById('charts-canvas');
+      const chartsCtx = chartsCanvas.getContext('2d');
+
+      /**
+       * Calcula los límites geométricos en píxeles de cada uno de los 3 paneles gráficos.
+       */
+      function getChartPanelsGeometry(w, h) {
+        const panelCount = 3;
+        const padLeft = 54;
+        const padRight = 16;
+        const padTop = 22;
+        const padBottom = 24;
+        const gap = 14;
+        const panelH = (h - gap * (panelCount - 1)) / panelCount;
+
+        const panels = [];
+        for (let idx = 0; idx < panelCount; idx++) {
+          const topY = idx * (panelH + gap);
+          const plotX0 = padLeft;
+          const plotX1 = w - padRight;
+          const plotY0 = topY + padTop;
+          const plotY1 = topY + panelH - padBottom;
+          panels.push({
+            idx,
+            topY,
+            panelH,
+            plotX0,
+            plotX1,
+            plotY0,
+            plotY1,
+            plotW: plotX1 - plotX0,
+            plotH: plotY1 - plotY0
+          });
+        }
+        return panels;
+      }
+
+      /**
+       * Interpola o evalúa exactamente el valor y(xVal) en la curva del ciclo actual
+       * para que el cursor siempre se sitúe sobre el trazo exacto de cada panel.
+       */
+      function sampleCurveAtX(data, varId, xVal, xMin, xMax) {
+        if (!data || data.length === 0) return null;
+
+        // En el péndulo, el barrido corresponde a una trayectoria temporal RK4 de 0.00s a 3.60s.
+        if (state.activeMech === 'pendulum') {
+          const clampedX = Math.max(xMin, Math.min(xMax, xVal));
+          const stepSpan = (xMax - xMin) / Math.max(1, data.length - 1);
+          const exactIdx = (clampedX - xMin) / stepSpan;
+          const i0 = Math.max(0, Math.min(data.length - 1, Math.floor(exactIdx)));
+          const i1 = Math.max(0, Math.min(data.length - 1, Math.ceil(exactIdx)));
+          const frac = exactIdx - i0;
+
+          const v0 = data[i0]?.[varId];
+          const v1 = data[i1]?.[varId];
+          if (typeof v0 !== 'number' || !isFinite(v0)) return null;
+          if (typeof v1 !== 'number' || !isFinite(v1) || i0 === i1) return v0;
+          return v0 + (v1 - v0) * frac;
+        }
+
+        // Para mecanismos angulares (0..360° o -180..180°), evaluamos directamente con el
+        // motor exacto del ángulo correspondiente en xVal para evitar saltos o desfase en bordes.
+        const mech = state.activeMech;
+        const p = state.params[mech];
+        const rad = xVal * DEG2RAD;
+        let sampleRes = null;
+
+        if (mech === 'sliderCrank') sampleRes = evaluateSliderCrank(rad, p);
+        else if (mech === 'fourBar') sampleRes = evaluateFourBar(rad, p);
+        else if (mech === 'scotchYoke') sampleRes = evaluateScotchYoke(rad, p);
+        else if (mech === 'geneva') sampleRes = evaluateGeneva(rad, p);
+
+        if (sampleRes && sampleRes.valid && typeof sampleRes[varId] === 'number' && isFinite(sampleRes[varId])) {
+          return sampleRes[varId];
+        }
+
+        // Respaldo por interpolación sobre cycleData si el punto exacto es singular
+        const clampedX = Math.max(xMin, Math.min(xMax, xVal));
+        const stepSpan = (xMax - xMin) / Math.max(1, data.length - 1);
+        const exactIdx = (clampedX - xMin) / stepSpan;
+        const i0 = Math.max(0, Math.min(data.length - 1, Math.floor(exactIdx)));
+        const i1 = Math.max(0, Math.min(data.length - 1, Math.ceil(exactIdx)));
+        const frac = exactIdx - i0;
+
+        const v0 = data[i0]?.[varId];
+        const v1 = data[i1]?.[varId];
+        if (typeof v0 !== 'number' || !isFinite(v0)) return null;
+        if (typeof v1 !== 'number' || !isFinite(v1) || i0 === i1) return v0;
+        return v0 + (v1 - v0) * frac;
+      }
+
+      /**
+       * Obtiene el valor actual en el eje X del gráfico respetando el dominio de cada mecanismo.
+       */
+      function getCurrentChartXValue(xMin, xMax) {
+        const mech = state.activeMech;
+        if (mech === 'pendulum') {
+          const span = xMax - xMin || 3.6;
+          return xMin + (state.time % span);
+        }
+        if (mech === 'geneva') {
+          let deg = normalizeAngleRad(state.theta2Rad) * RAD2DEG;
+          if (deg > 180) deg -= 360;
+          return Math.max(-180, Math.min(180, deg));
+        }
+        const deg = normalizeAngleRad(state.theta2Rad) * RAD2DEG;
+        return Math.max(0, Math.min(360, deg));
+      }
+
+      function renderChartsCanvas() {
+        const { width: w, height: h } = setupHiDPICanvas(chartsCanvas, chartsCtx);
+        const isDark = state.darkMode;
+        chartsCtx.clearRect(0, 0, w, h);
+
+        const mech = state.activeMech;
+        const plotOpts = MECHANISMS_CONFIG[mech].plotOptions;
+        const data = state.cycleData;
+        if (!data || data.length === 0) return;
+
+        const xMin = data[0].xAxisVal;
+        const xMax = data[data.length - 1].xAxisVal;
+        const currentXVal = getCurrentChartXValue(xMin, xMax);
+        const panels = getChartPanelsGeometry(w, h);
+
+        for (let idx = 0; idx < panels.length; idx++) {
+          const panel = panels[idx];
+          const varId = state.selectedPlots[idx];
+          const optMeta = plotOpts.find(o => o.id === varId) || plotOpts[0];
+          const { topY, panelH, plotX0, plotX1, plotY0, plotY1, plotW, plotH } = panel;
+
+          chartsCtx.save();
+          chartsCtx.fillStyle = isDark ? '#0F172A' : '#F8FAFC';
+          chartsCtx.strokeStyle = isDark ? '#1E293B' : '#E2E8F0';
+          chartsCtx.lineWidth = 1;
+          chartsCtx.beginPath();
+          chartsCtx.roundRect(2, topY + 2, w - 4, panelH - 4, 10);
+          chartsCtx.fill();
+          chartsCtx.stroke();
+
+          let yMin = state.cycleStats[varId]?.min ?? -1;
+          let yMax = state.cycleStats[varId]?.max ?? 1;
+          if (!isFinite(yMin) || !isFinite(yMax) || Math.abs(yMax - yMin) < 1e-6) {
+            yMin -= 1;
+            yMax += 1;
+          } else {
+            const margin = (yMax - yMin) * 0.12;
+            yMin -= margin;
+            yMax += margin;
+          }
+
+          const mapX = xv => plotX0 + ((xv - xMin) / (xMax - xMin)) * plotW;
+          const mapY = yv => plotY1 - ((yv - yMin) / (yMax - yMin)) * plotH;
+
+          if (mech === 'geneva' && state.currentResult) {
+            const a0 = state.currentResult.alpha0Deg;
+            const xAct0 = mapX(Math.max(xMin, -a0));
+            const xAct1 = mapX(Math.min(xMax, a0));
+            chartsCtx.save();
+            chartsCtx.fillStyle = isDark ? 'rgba(255, 209, 0, 0.10)' : 'rgba(2, 132, 199, 0.09)';
+            chartsCtx.fillRect(xAct0, plotY0, Math.max(0, xAct1 - xAct0), plotH);
+            if (idx === 0) {
+              chartsCtx.fillStyle = isDark ? '#FFD100' : '#0369A1';
+              chartsCtx.font = 'bold 9px Inter, sans-serif';
+              chartsCtx.textAlign = 'center';
+              chartsCtx.fillText(`Fase Activa [-${a0.toFixed(0)}°, +${a0.toFixed(0)}°]`, 0.5 * (xAct0 + xAct1), plotY0 + 10);
+            }
+            chartsCtx.restore();
+          }
+
+          if (yMin < 0 && yMax > 0) {
+            const yZero = mapY(0);
+            chartsCtx.strokeStyle = isDark ? 'rgba(148,163,184,0.35)' : 'rgba(100,116,139,0.35)';
+            chartsCtx.setLineDash([4, 4]);
+            chartsCtx.beginPath();
+            chartsCtx.moveTo(plotX0, yZero);
+            chartsCtx.lineTo(plotX1, yZero);
+            chartsCtx.stroke();
+            chartsCtx.setLineDash([]);
+          }
+
+          chartsCtx.strokeStyle = isDark ? 'rgba(148,163,184,0.1)' : 'rgba(15,23,42,0.06)';
+          for (let g = 0; g <= 4; g++) {
+            const gx = plotX0 + (g / 4) * plotW;
+            chartsCtx.beginPath(); chartsCtx.moveTo(gx, plotY0); chartsCtx.lineTo(gx, plotY1); chartsCtx.stroke();
+          }
+
+          chartsCtx.strokeStyle = optMeta.color;
+          chartsCtx.lineWidth = 2.3;
+          chartsCtx.beginPath();
+          let started = false;
+          for (let i = 0; i < data.length; i++) {
+            const d = data[i];
+            if (!d.valid) { started = false; continue; }
+            const val = d[varId];
+            if (typeof val !== 'number' || !isFinite(val)) { started = false; continue; }
+            const cx = mapX(d.xAxisVal);
+            const cy = mapY(val);
+            if (!started) {
+              chartsCtx.moveTo(cx, cy);
+              started = true;
+            } else {
+              chartsCtx.lineTo(cx, cy);
+            }
+          }
+          chartsCtx.stroke();
+
+          chartsCtx.fillStyle = isDark ? '#94A3B8' : '#475569';
+          chartsCtx.font = '10px JetBrains Mono, monospace';
+          chartsCtx.textAlign = 'right';
+          chartsCtx.fillText(yMax.toFixed(1), plotX0 - 6, plotY0 + 8);
+          chartsCtx.fillText(yMin.toFixed(1), plotX0 - 6, plotY1);
+
+          chartsCtx.textAlign = 'center';
+          for (let g = 0; g <= 4; g++) {
+            const valX = xMin + (g / 4) * (xMax - xMin);
+            const labelX = mech === 'pendulum' ? `${valX.toFixed(1)}s` : `${Math.round(valX)}°`;
+            chartsCtx.fillText(labelX, plotX0 + (g / 4) * plotW, plotY1 + 14);
+          }
+
+          chartsCtx.textAlign = 'left';
+          chartsCtx.fillStyle = isDark ? '#F8FAFC' : '#0F172A';
+          chartsCtx.font = 'bold 11px Inter, sans-serif';
+          chartsCtx.fillText(optMeta.label, plotX0, topY + 15);
+
+          const clampedXVal = Math.min(xMax, Math.max(xMin, currentXVal));
+          const cursorX = mapX(clampedXVal);
+          chartsCtx.strokeStyle = '#FFD100';
+          chartsCtx.lineWidth = 2;
+          chartsCtx.beginPath();
+          chartsCtx.moveTo(cursorX, plotY0);
+          chartsCtx.lineTo(cursorX, plotY1);
+          chartsCtx.stroke();
+
+          // Muestrear exactamente sobre la curva en clampedXVal para garantizar alineación perfecta
+          const curveVal = sampleCurveAtX(data, varId, clampedXVal, xMin, xMax);
+          if (typeof curveVal === 'number' && isFinite(curveVal)) {
+            const cursorY = mapY(curveVal);
+            chartsCtx.fillStyle = optMeta.color;
+            chartsCtx.strokeStyle = '#FFFFFF';
+            chartsCtx.lineWidth = 2;
+            chartsCtx.beginPath();
+            chartsCtx.arc(cursorX, cursorY, 4.5, 0, Math.PI * 2);
+            chartsCtx.fill();
+            chartsCtx.stroke();
+
+            chartsCtx.fillStyle = isDark ? '#FFD100' : '#003366';
+            chartsCtx.font = 'bold 10px JetBrains Mono, monospace';
+            const textOffset = cursorX > plotX1 - 58 ? -52 : 8;
+            const labelY = Math.max(plotY0 + 10, Math.min(plotY1 - 4, cursorY - 6));
+            chartsCtx.fillText(curveVal.toFixed(2), cursorX + textOffset, labelY);
+          }
+
+          chartsCtx.restore();
+        }
+      }
+
+      /**
+       * Permite hacer hover o arrastrar (scrubbing) sobre cualquiera de los 3 paneles
+       * para sincronizar el ángulo/posición en el lienzo del mecanismo y en todos los cursores.
+       */
+      function scrubFromChartPointer(clientX, clientY) {
+        const data = state.cycleData;
+        if (!data || data.length === 0) return;
+
+        const rect = chartsCanvas.getBoundingClientRect();
+        const px = clientX - rect.left;
+        const py = clientY - rect.top;
+        const panels = getChartPanelsGeometry(rect.width, rect.height);
+        const activePanel = panels.find(p => py >= p.topY && py <= p.topY + p.panelH) || panels[0];
+
+        const clampedPx = Math.max(activePanel.plotX0, Math.min(activePanel.plotX1, px));
+        const ratio = (clampedPx - activePanel.plotX0) / Math.max(1, activePanel.plotW);
+        const xMin = data[0].xAxisVal;
+        const xMax = data[data.length - 1].xAxisVal;
+        const targetX = xMin + ratio * (xMax - xMin);
+
+        state.isPlaying = false;
+        document.getElementById('play-icon').textContent = '▶';
+        document.getElementById('play-text').textContent = 'Reanudar';
+
+        const mech = state.activeMech;
+        if (mech === 'pendulum') {
+          state.time = Math.max(0, targetX);
+          const dt = 0.01;
+          const steps = Math.min(360, Math.max(0, Math.round(state.time / dt)));
+          const p = state.params.pendulum;
+          let th = p.theta0 * DEG2RAD;
+          let om = p.omega0;
+          const IO = (1 / 12) * p.m * p.L * p.L + p.m * p.dG * p.dG;
+          const accFunc = (t, w) => (p.Text - p.c * w - p.m * p.g * p.dG * Math.sin(t)) / IO;
+          for (let s = 0; s < steps; s++) {
+            const k1_t = om, k1_w = accFunc(th, om);
+            const k2_t = om + 0.5 * dt * k1_w, k2_w = accFunc(th + 0.5 * dt * k1_t, om + 0.5 * dt * k1_w);
+            const k3_t = om + 0.5 * dt * k2_w, k3_w = accFunc(th + 0.5 * dt * k2_t, om + 0.5 * dt * k2_w);
+            const k4_t = om + dt * k3_w, k4_w = accFunc(th + dt * k3_t, om + dt * k3_w);
+            th += (dt / 6) * (k1_t + 2 * k2_t + 2 * k3_t + k4_t);
+            om += (dt / 6) * (k1_w + 2 * k2_w + 2 * k3_w + k4_w);
+          }
+          state.pendulumState.theta = th;
+          state.pendulumState.omega = om;
+        } else {
+          state.theta2Rad = normalizeAngleRad(targetX * DEG2RAD);
+        }
+
+        evaluateCurrentStep();
+        renderSimulationCanvas();
+        renderChartsCanvas();
+        updateResultsTable();
+        updateStatusBanner();
+      }
+
+      let isScrubbingChart = false;
+      chartsCanvas.addEventListener('pointerdown', (e) => {
+        isScrubbingChart = true;
+        chartsCanvas.setPointerCapture(e.pointerId);
+        scrubFromChartPointer(e.clientX, e.clientY);
+      });
+      chartsCanvas.addEventListener('pointermove', (e) => {
+        if (isScrubbingChart) {
+          scrubFromChartPointer(e.clientX, e.clientY);
+        }
+      });
+      chartsCanvas.addEventListener('pointerup', (e) => {
+        if (isScrubbingChart) {
+          isScrubbingChart = false;
+          if (chartsCanvas.hasPointerCapture(e.pointerId)) {
+            chartsCanvas.releasePointerCapture(e.pointerId);
+          }
+        }
+      });
+      chartsCanvas.addEventListener('pointercancel', () => {
+        isScrubbingChart = false;
+      });
+
+      // =========================================================================
+      // 8. ACTUALIZACIÓN DE INTERFAZ (CONTROLES, TABLA, TEXTOS PEDAGÓGICOS)
+      // =========================================================================
+      function buildParameterControls() {
+        const container = document.getElementById('controls-container');
+        const mech = state.activeMech;
+        const cfg = MECHANISMS_CONFIG[mech];
+        const pValues = state.params[mech];
+
+        const groups = {};
+        cfg.params.forEach(param => {
+          if (!groups[param.group]) groups[param.group] = [];
+          groups[param.group].push(param);
+        });
+
+        let html = '';
+        for (const [groupName, items] of Object.entries(groups)) {
+          html += `
+            <div class="space-y-2.5 pb-3 border-b border-slate-100 dark:border-slate-800 last:border-none last:pb-0">
+              <div class="text-[11px] font-extrabold uppercase tracking-wider text-eafit-cyan">
+                ${groupName}
+              </div>
+          `;
+          items.forEach(item => {
+            const val = pValues[item.id];
+            html += `
+              <div class="space-y-1">
+                <div class="flex justify-between items-center text-xs">
+                  <label for="param-${item.id}" class="font-medium text-slate-700 dark:text-slate-300">${item.label}</label>
+                  <span id="val-${item.id}" class="font-mono font-bold text-eafit-navy dark:text-eafit-gold bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded">
+                    ${Number(val).toFixed(item.step < 0.01 ? 3 : item.step < 1 ? 2 : 1)} ${item.unit}
+                  </span>
+                </div>
+                <input
+                  id="param-${item.id}"
+                  type="range"
+                  min="${item.min}"
+                  max="${item.max}"
+                  step="${item.step}"
+                  value="${val}"
+                  class="w-full"
+                />
+              </div>
+            `;
+          });
+          html += `</div>`;
+        }
+
+        container.innerHTML = html;
+
+        cfg.params.forEach(item => {
+          const input = document.getElementById(`param-${item.id}`);
+          const display = document.getElementById(`val-${item.id}`);
+          input.addEventListener('input', () => {
+            const num = parseFloat(input.value);
+            state.params[mech][item.id] = num;
+            display.textContent = `${num.toFixed(item.step < 0.01 ? 3 : item.step < 1 ? 2 : 1)} ${item.unit}`;
+
+            if (mech === 'pendulum' && (item.id === 'theta0' || item.id === 'omega0')) {
+              state.pendulumState.theta = state.params.pendulum.theta0 * DEG2RAD;
+              state.pendulumState.omega = state.params.pendulum.omega0;
+              state.time = 0;
+            }
+
+            computeFullCycle();
+            evaluateCurrentStep();
+            renderSimulationCanvas();
+            renderChartsCanvas();
+            updateResultsTable();
+            updateStatusBanner();
+          });
+        });
+      }
+
+      function buildPlotSelectors() {
+        const mech = state.activeMech;
+        const cfg = MECHANISMS_CONFIG[mech];
+        state.selectedPlots = [...cfg.defaultPlots];
+
+        [1, 2, 3].forEach((panelNum, idx) => {
+          const sel = document.getElementById(`select-plot-${panelNum}`);
+          sel.innerHTML = cfg.plotOptions.map(opt =>
+            `<option value="${opt.id}" ${opt.id === state.selectedPlots[idx] ? 'selected' : ''}>${opt.label}</option>`
+          ).join('');
+
+          sel.onchange = () => {
+            state.selectedPlots[idx] = sel.value;
+            renderChartsCanvas();
+          };
+        });
+      }
+
+      function updatePedagogicalSections() {
+        const cfg = MECHANISMS_CONFIG[state.activeMech];
+        document.getElementById('math-model-content').innerHTML = cfg.mathHTML;
+        document.getElementById('challenges-content').innerHTML = cfg.challenges.map(ch => `
+          <div class="p-3 rounded-xl bg-white/10 border border-white/10">
+            <p class="font-bold text-eafit-gold text-xs mb-1">${ch.q}</p>
+            <p class="text-xs text-slate-100 leading-relaxed">${ch.text}</p>
+          </div>
+        `).join('');
+
+        document.getElementById('theta-label-name').textContent = cfg.angleLabel;
+      }
+
+      function updateResultsTable() {
+        const tbody = document.getElementById('results-tbody');
+        const mech = state.activeMech;
+        const res = state.currentResult;
+        const stats = state.cycleStats;
+
+        if (!res || !res.valid) {
+          tbody.innerHTML = `<tr><td colspan="5" class="py-4 px-3 text-center text-rose-600 font-sans font-semibold">Mecanismo fuera de configuración válida</td></tr>`;
+          return;
+        }
+
+        let rowsDef = [];
+        if (mech === 'sliderCrank') {
+          rowsDef = [
+            { id: 'xB', name: 'Posición pistón (x_B)', unit: 'm' },
+            { id: 'theta3Deg', name: 'Ángulo biela (θ₃)', unit: '°' },
+            { id: 'vB', name: 'Velocidad pistón (v_B)', unit: 'm/s' },
+            { id: 'omega3', name: 'Vel. angular biela (ω₃)', unit: 'rad/s' },
+            { id: 'aB', name: 'Aceleración pistón (a_B)', unit: 'm/s²' },
+            { id: 'alpha3', name: 'Acel. angular biela (α₃)', unit: 'rad/s²' },
+            { id: 'T12', name: 'Torque motor requerido (T₁₂)', unit: 'N·m', highlight: true },
+            { id: 'F12mag', name: 'Fuerza cojinete O₂ (|F₁₂|)', unit: 'N' },
+            { id: 'N14', name: 'Normal guía pistón (N₁₄)', unit: 'N' }
+          ];
+        } else if (mech === 'fourBar') {
+          rowsDef = [
+            { id: 'theta4Deg', name: 'Ángulo balancín (θ₄)', unit: '°' },
+            { id: 'theta3Deg', name: 'Ángulo acoplador (θ₃)', unit: '°' },
+            { id: 'omega4', name: 'Vel. angular balancín (ω₄)', unit: 'rad/s' },
+            { id: 'omega3', name: 'Vel. angular acoplador (ω₃)', unit: 'rad/s' },
+            { id: 'alpha4', name: 'Acel. angular balancín (α₄)', unit: 'rad/s²' },
+            { id: 'T2', name: 'Torque motor requerido (T₂)', unit: 'N·m', highlight: true },
+            { id: 'F12mag', name: 'Reacción pivote O₂ (|F₁₂|)', unit: 'N' },
+            { id: 'F14mag', name: 'Reacción pivote O₄ (|F₁₄|)', unit: 'N' }
+          ];
+        } else if (mech === 'scotchYoke') {
+          rowsDef = [
+            { id: 'xB', name: 'Posición yugo (x_B)', unit: 'm' },
+            { id: 'vB', name: 'Velocidad yugo (v_B)', unit: 'm/s' },
+            { id: 'aB', name: 'Aceleración yugo (a_B)', unit: 'm/s²' },
+            { id: 'T12', name: 'Torque motor requerido (T₁₂)', unit: 'N·m', highlight: true },
+            { id: 'F34x', name: 'Fuerza contacto ranura (F₃₄x)', unit: 'N' },
+            { id: 'N14', name: 'Normal guías yugo (N₁₄)', unit: 'N' }
+          ];
+        } else if (mech === 'pendulum') {
+          rowsDef = [
+            { id: 'thetaDeg', name: 'Ángulo de la barra (θ)', unit: '°' },
+            { id: 'omega', name: 'Velocidad angular (ω)', unit: 'rad/s' },
+            { id: 'alpha', name: 'Aceleración angular (α)', unit: 'rad/s²' },
+            { id: 'Rmag', name: 'Reacción total pivote (|R_O|)', unit: 'N', highlight: true },
+            { id: 'Rn', name: 'Reacción normal (R_n)', unit: 'N' },
+            { id: 'Rt', name: 'Reacción tangencial (R_t)', unit: 'N' },
+            { id: 'Emec', name: 'Energía Mecánica Total (E)', unit: 'J' }
+          ];
+        } else if (mech === 'geneva') {
+          rowsDef = [
+            { id: 'theta3Deg', name: 'Ángulo cruz de Ginebra (θ₃)', unit: '°' },
+            { id: 'omega3', name: 'Velocidad angular cruz (ω₃)', unit: 'rad/s' },
+            { id: 'alpha3', name: 'Aceleración angular cruz (α₃)', unit: 'rad/s²' },
+            { id: 'J3', name: 'Sobreaceleración / Jerk (J₃)', unit: 'rad/s³' },
+            { id: 'vRel', name: 'Vel. deslizamiento ranura (v_rel)', unit: 'm/s' },
+            { id: 'aCor', name: 'Aceleración Coriolis (a_cor)', unit: 'm/s²' },
+            { id: 'T2', name: 'Torque motor requerido (T₂)', unit: 'N·m', highlight: true },
+            { id: 'Fn', name: 'Fuerza normal ranura (F_n)', unit: 'N' },
+            { id: 'R3mag', name: 'Reacción pivote cruz (|R₃|)', unit: 'N' }
+          ];
+        }
+
+        tbody.innerHTML = rowsDef.map(r => {
+          const cur = res[r.id];
+          const minV = stats[r.id]?.min;
+          const maxV = stats[r.id]?.max;
+          const rowClass = r.highlight
+            ? 'bg-amber-50/70 dark:bg-amber-950/30 font-bold text-eafit-navy dark:text-eafit-gold'
+            : 'text-slate-700 dark:text-slate-300';
+
+          return `
+            <tr class="${rowClass} hover:bg-slate-50 dark:hover:bg-slate-800/50 transition">
+              <td class="py-1.5 px-3 font-sans">${r.name}</td>
+              <td class="py-1.5 px-3 text-right">${typeof cur === 'number' ? cur.toFixed(3) : '—'}</td>
+              <td class="py-1.5 px-3 text-right text-slate-500 dark:text-slate-400">${isFinite(minV) ? minV.toFixed(2) : '—'}</td>
+              <td class="py-1.5 px-3 text-right text-slate-500 dark:text-slate-400">${isFinite(maxV) ? maxV.toFixed(2) : '—'}</td>
+              <td class="py-1.5 px-3 font-sans text-slate-500">${r.unit}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      function updateStatusBanner() {
+        const mech = state.activeMech;
+        const p = state.params[mech];
+        const res = state.currentResult;
+        const badge = document.getElementById('status-badge');
+        const text = document.getElementById('status-text');
+        const extra = document.getElementById('status-extra');
+
+        if (!res || !res.valid) {
+          badge.className = 'px-2.5 py-0.5 rounded-full font-bold text-[11px] uppercase bg-rose-600 text-white';
+          badge.textContent = 'Alerta Geométrica';
+          text.textContent = res?.error || 'Configuración inválida.';
+          return;
+        }
+
+        if (mech === 'fourBar') {
+          const g = res.grashof;
+          badge.className = g.isGrashof
+            ? 'px-2.5 py-0.5 rounded-full font-bold text-[11px] uppercase bg-emerald-600 text-white'
+            : 'px-2.5 py-0.5 rounded-full font-bold text-[11px] uppercase bg-amber-500 text-eafit-navy';
+          badge.textContent = g.isGrashof ? 'Grashof OK' : 'No-Grashof';
+          text.textContent = `Clasificación: ${g.type} | s+l = ${(g.s+g.l).toFixed(2)} m vs p+q = ${(g.p+g.q).toFixed(2)} m.`;
+          extra.textContent = `θ₂ = ${res.theta2Deg.toFixed(1)}° | θ₄ = ${res.theta4Deg.toFixed(1)}° | T₂ = ${res.T2.toFixed(2)} N·m`;
+        } else if (mech === 'sliderCrank') {
+          badge.className = 'px-2.5 py-0.5 rounded-full font-bold text-[11px] uppercase bg-eafit-navy text-eafit-gold';
+          badge.textContent = 'Newton-Euler 8×8';
+          const lambda = (p.r / p.l).toFixed(3);
+          text.textContent = `Relación manivela/biela λ = r/l = ${lambda} | Régimen acoplado cinemático-cinético.`;
+          extra.textContent = `θ₂ = ${res.theta2Deg.toFixed(1)}° | x_B = ${res.xB.toFixed(3)} m | T₁₂ = ${res.T12.toFixed(2)} N·m`;
+        } else if (mech === 'scotchYoke') {
+          badge.className = 'px-2.5 py-0.5 rounded-full font-bold text-[11px] uppercase bg-emerald-600 text-white';
+          badge.textContent = 'MAS Exacto';
+          text.textContent = `Yugo Escocés: Movimiento Armónico Simple puro (sin armónicos superiores de biela).`;
+          extra.textContent = `θ₂ = ${res.theta2Deg.toFixed(1)}° | a_B = ${res.aB.toFixed(2)} m/s² | T₁₂ = ${res.T12.toFixed(2)} N·m`;
+        } else if (mech === 'pendulum') {
+          badge.className = 'px-2.5 py-0.5 rounded-full font-bold text-[11px] uppercase bg-eafit-navy text-eafit-gold';
+          badge.textContent = 'Integrador RK4';
+          text.textContent = `Inercia I_O = ${res.IO.toFixed(4)} kg·m² | Centro de percusión l_p = ${res.lp.toFixed(3)} m.`;
+          extra.textContent = `θ = ${res.thetaDeg.toFixed(1)}° | ω = ${res.omega.toFixed(2)} rad/s | E = ${res.Emec.toFixed(2)} J`;
+        } else if (mech === 'geneva') {
+          badge.className = res.isActive
+            ? 'px-2.5 py-0.5 rounded-full font-bold text-[11px] uppercase bg-emerald-600 text-white'
+            : 'px-2.5 py-0.5 rounded-full font-bold text-[11px] uppercase bg-amber-500 text-eafit-navy';
+          badge.textContent = res.isActive ? 'Fase Activa (Giro Opuesto)' : 'Fase Reposo (Bloqueo)';
+          text.textContent = `n = ${res.n} ranuras | d = ${(res.d*1000).toFixed(1)} mm | R₃ = ${(res.R3*1000).toFixed(1)} mm | α₀ = ±${res.alpha0Deg.toFixed(1)}° | Mov/Reposo: ${(res.tauMov*100).toFixed(0)}% / ${(res.tauReposo*100).toFixed(0)}%.`;
+          extra.textContent = `θ₂ = ${res.theta2Deg.toFixed(1)}° | θ₃ = ${res.theta3Deg.toFixed(1)}° | ω₃ = ${res.omega3.toFixed(2)} rad/s | T₂ = ${res.T2.toFixed(2)} N·m`;
+        }
+      }
+
+      function evaluateCurrentStep() {
+        const mech = state.activeMech;
+        const p = state.params[mech];
+
+        if (mech === 'sliderCrank') {
+          state.currentResult = evaluateSliderCrank(state.theta2Rad, p);
+        } else if (mech === 'fourBar') {
+          state.currentResult = evaluateFourBar(state.theta2Rad, p);
+        } else if (mech === 'scotchYoke') {
+          state.currentResult = evaluateScotchYoke(state.theta2Rad, p);
+        } else if (mech === 'pendulum') {
+          state.currentResult = evaluatePendulumInstant(state.pendulumState.theta, state.pendulumState.omega, p);
+        } else if (mech === 'geneva') {
+          state.currentResult = evaluateGeneva(state.theta2Rad, p);
+        }
+
+        const slider = document.getElementById('slider-theta2');
+        const disp = document.getElementById('theta-val-display');
+        if (mech === 'pendulum') {
+          const deg = state.pendulumState.theta * RAD2DEG;
+          slider.min = -180;
+          slider.max = 180;
+          slider.value = Math.max(-180, Math.min(180, deg));
+          disp.textContent = `${deg.toFixed(1)}°`;
+        } else if (mech === 'geneva') {
+          let deg = normalizeAngleRad(state.theta2Rad) * RAD2DEG;
+          if (deg > 180) deg -= 360;
+          slider.min = -180;
+          slider.max = 180;
+          slider.value = deg;
+          disp.textContent = `${deg.toFixed(1)}°`;
+        } else {
+          const deg = normalizeAngleRad(state.theta2Rad) * RAD2DEG;
+          slider.min = 0;
+          slider.max = 360;
+          slider.value = deg;
+          disp.textContent = `${deg.toFixed(1)}°`;
+        }
+      }
+
+      // =========================================================================
+      // 9. BUCLE DE ANIMACIÓN (60 FPS) Y MANEJO DE EVENTOS DE USUARIO
+      // =========================================================================
+      let lastTimestamp = null;
+
+      function animationLoop(timestamp) {
+        if (!lastTimestamp) lastTimestamp = timestamp;
+        const rawDt = (timestamp - lastTimestamp) / 1000;
+        lastTimestamp = timestamp;
+        const dt = Math.min(rawDt, 0.05) * state.simSpeed;
+
+        if (state.isPlaying && dt > 0) {
+          const mech = state.activeMech;
+          const p = state.params[mech];
+
+          if (mech === 'pendulum') {
+            const subSteps = 4;
+            const subDt = dt / subSteps;
+            for (let s = 0; s < subSteps; s++) {
+              stepPendulumRK4(subDt, p);
+            }
+            state.time += dt;
+          } else {
+            const visualOmega = Math.sign(p.omega2) * Math.min(Math.abs(p.omega2), 12) * 0.25;
+            state.theta2Rad = normalizeAngleRad(state.theta2Rad + visualOmega * dt);
+            state.time += dt;
+          }
+
+          evaluateCurrentStep();
+          renderSimulationCanvas();
+          renderChartsCanvas();
+          updateResultsTable();
+          updateStatusBanner();
+        }
+
+        requestAnimationFrame(animationLoop);
+      }
+
+      function showToast(msg) {
+        const toast = document.getElementById('toast');
+        toast.textContent = msg;
+        toast.classList.remove('hidden');
+        clearTimeout(toast._timer);
+        toast._timer = setTimeout(() => toast.classList.add('hidden'), 3200);
+      }
+
+      function exportCycleCSV() {
+        const mech = state.activeMech;
+        const data = state.cycleData;
+        if (!data || data.length === 0) return;
+
+        const headers = Object.keys(data[0]).filter(k => typeof data[0][k] === 'number');
+        const lines = [headers.join(',')];
+
+        data.forEach(row => {
+          if (!row.valid) return;
+          const vals = headers.map(h => Number(row[h]).toFixed(6));
+          lines.push(vals.join(','));
+        });
+
+        const csvContent = lines.join('\n');
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `CI2002_Dinamica_${mech}_ciclo.csv`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+
+        showToast(`Archivo CSV exportado: CI2002_Dinamica_${mech}_ciclo.csv`);
+      }
+
+      // =========================================================================
+      // 10. INICIALIZACIÓN DE EVENTOS DEL DOM
+      // =========================================================================
+      function switchMechanism(mechKey) {
+        state.activeMech = mechKey;
+        state.time = 0;
+
+        document.querySelectorAll('.mech-tab').forEach(btn => {
+          const isTarget = btn.dataset.mech === mechKey;
+          if (isTarget) {
+            btn.classList.add('active', 'bg-white', 'text-eafit-navy', 'shadow');
+            btn.classList.remove('text-slate-200', 'hover:bg-white/10');
+          } else {
+            btn.classList.remove('active', 'bg-white', 'text-eafit-navy', 'shadow');
+            btn.classList.add('text-slate-200', 'hover:bg-white/10');
+          }
+        });
+
+        if (mechKey === 'pendulum') {
+          state.pendulumState.theta = state.params.pendulum.theta0 * DEG2RAD;
+          state.pendulumState.omega = state.params.pendulum.omega0;
+        } else if (mechKey === 'geneva') {
+          state.theta2Rad = -25 * DEG2RAD;
+        }
+
+        buildParameterControls();
+        buildPlotSelectors();
+        updatePedagogicalSections();
+        computeFullCycle();
+        evaluateCurrentStep();
+        renderSimulationCanvas();
+        renderChartsCanvas();
+        updateResultsTable();
+        updateStatusBanner();
+      }
+
+      document.querySelectorAll('.mech-tab').forEach(btn => {
+        btn.addEventListener('click', () => switchMechanism(btn.dataset.mech));
+      });
+
+      const btnPlay = document.getElementById('btn-play');
+      btnPlay.addEventListener('click', () => {
+        state.isPlaying = !state.isPlaying;
+        document.getElementById('play-icon').textContent = state.isPlaying ? '⏸' : '▶';
+        document.getElementById('play-text').textContent = state.isPlaying ? 'Pausar' : 'Reanudar';
+      });
+
+      document.getElementById('btn-step-fwd').addEventListener('click', () => {
+        state.isPlaying = false;
+        document.getElementById('play-icon').textContent = '▶';
+        document.getElementById('play-text').textContent = 'Reanudar';
+        if (state.activeMech === 'pendulum') {
+          stepPendulumRK4(0.02, state.params.pendulum);
+          state.time += 0.02;
+        } else {
+          state.theta2Rad = normalizeAngleRad(state.theta2Rad + 2 * DEG2RAD);
+        }
+        evaluateCurrentStep();
+        renderSimulationCanvas();
+        renderChartsCanvas();
+        updateResultsTable();
+        updateStatusBanner();
+      });
+
+      document.getElementById('btn-step-back').addEventListener('click', () => {
+        state.isPlaying = false;
+        document.getElementById('play-icon').textContent = '▶';
+        document.getElementById('play-text').textContent = 'Reanudar';
+        if (state.activeMech === 'pendulum') {
+          stepPendulumRK4(-0.02, state.params.pendulum);
+          state.time = Math.max(0, state.time - 0.02);
+        } else {
+          state.theta2Rad = normalizeAngleRad(state.theta2Rad - 2 * DEG2RAD);
+        }
+        evaluateCurrentStep();
+        renderSimulationCanvas();
+        renderChartsCanvas();
+        updateResultsTable();
+        updateStatusBanner();
+      });
+
+      document.getElementById('btn-reset-sim').addEventListener('click', () => {
+        state.time = 0;
+        if (state.activeMech === 'pendulum') {
+          state.pendulumState.theta = state.params.pendulum.theta0 * DEG2RAD;
+          state.pendulumState.omega = state.params.pendulum.omega0;
+        } else if (state.activeMech === 'geneva') {
+          state.theta2Rad = -25 * DEG2RAD;
+        } else {
+          state.theta2Rad = 45 * DEG2RAD;
+        }
+        evaluateCurrentStep();
+        renderSimulationCanvas();
+        renderChartsCanvas();
+        updateResultsTable();
+        updateStatusBanner();
+      });
+
+      document.getElementById('btn-reset-params').addEventListener('click', () => {
+        const mech = state.activeMech;
+        MECHANISMS_CONFIG[mech].params.forEach(p => {
+          state.params[mech][p.id] = p.value;
+        });
+        switchMechanism(mech);
+        showToast('Parámetros restaurados a valores nominales de laboratorio.');
+      });
+
+      document.querySelectorAll('.speed-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.simSpeed = parseFloat(btn.dataset.speed);
+          document.querySelectorAll('.speed-btn').forEach(b => {
+            b.classList.remove('active', 'bg-eafit-navy', 'text-white', 'border-eafit-navy', 'font-bold');
+            b.classList.add('bg-white', 'dark:bg-slate-700');
+          });
+          btn.classList.add('active', 'bg-eafit-navy', 'text-white', 'border-eafit-navy', 'font-bold');
+          btn.classList.remove('bg-white', 'dark:bg-slate-700');
+        });
+      });
+
+      document.getElementById('slider-theta2').addEventListener('input', (e) => {
+        state.isPlaying = false;
+        document.getElementById('play-icon').textContent = '▶';
+        document.getElementById('play-text').textContent = 'Reanudar';
+        const deg = parseFloat(e.target.value);
+        if (state.activeMech === 'pendulum') {
+          state.pendulumState.theta = deg * DEG2RAD;
+          state.pendulumState.omega = 0;
+        } else {
+          state.theta2Rad = deg * DEG2RAD;
+        }
+        evaluateCurrentStep();
+        renderSimulationCanvas();
+        renderChartsCanvas();
+        updateResultsTable();
+        updateStatusBanner();
+      });
+
+      document.querySelectorAll('.preset-angle').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.isPlaying = false;
+          document.getElementById('play-icon').textContent = '▶';
+          document.getElementById('play-text').textContent = 'Reanudar';
+          const deg = parseFloat(btn.dataset.presetAngle);
+          if (state.activeMech === 'pendulum') {
+            state.pendulumState.theta = deg * DEG2RAD;
+            state.pendulumState.omega = 0;
+          } else {
+            state.theta2Rad = deg * DEG2RAD;
+          }
+          evaluateCurrentStep();
+          renderSimulationCanvas();
+          renderChartsCanvas();
+          updateResultsTable();
+          updateStatusBanner();
+        });
+      });
+
+      document.getElementById('chk-vel').addEventListener('change', e => { state.showVel = e.target.checked; renderSimulationCanvas(); });
+      document.getElementById('chk-acc').addEventListener('change', e => { state.showAcc = e.target.checked; renderSimulationCanvas(); });
+      document.getElementById('chk-force').addEventListener('change', e => { state.showForce = e.target.checked; renderSimulationCanvas(); });
+      document.getElementById('chk-trace').addEventListener('change', e => { state.showTrace = e.target.checked; renderSimulationCanvas(); });
+
+      document.getElementById('btn-fbd').addEventListener('click', () => {
+        state.explodedFBD = !state.explodedFBD;
+        const btn = document.getElementById('btn-fbd');
+        const label = document.getElementById('btn-fbd-label');
+        const hint = document.getElementById('dcl-hint');
+        if (state.explodedFBD) {
+          btn.classList.add('bg-eafit-navy', 'text-white', 'dark:bg-eafit-gold', 'dark:text-eafit-navy');
+          label.textContent = 'Ensamblar Mecanismo';
+          hint.textContent = 'Modo: Diagrama de Cuerpo Libre (DCL) Despiezado';
+        } else {
+          btn.classList.remove('bg-eafit-navy', 'text-white', 'dark:bg-eafit-gold', 'dark:text-eafit-navy');
+          label.textContent = 'Vista DCL Despiezado';
+          hint.textContent = 'Modo: Ensamble Cinemático';
+        }
+        renderSimulationCanvas();
+      });
+
+      const guideModal = document.getElementById('guide-modal');
+      document.getElementById('btn-guide').addEventListener('click', () => {
+        guideModal.classList.remove('hidden');
+        guideModal.classList.add('flex');
+      });
+      document.getElementById('btn-close-guide').addEventListener('click', () => {
+        guideModal.classList.add('hidden');
+        guideModal.classList.remove('flex');
+      });
+      guideModal.addEventListener('click', (e) => {
+        if (e.target === guideModal) {
+          guideModal.classList.add('hidden');
+          guideModal.classList.remove('flex');
+        }
+      });
+
+      document.getElementById('btn-export-csv').addEventListener('click', exportCycleCSV);
+
+      document.getElementById('btn-theme').addEventListener('click', () => {
+        state.darkMode = !state.darkMode;
+        document.documentElement.classList.toggle('dark', state.darkMode);
+        document.getElementById('icon-sun').classList.toggle('hidden', !state.darkMode);
+        document.getElementById('icon-moon').classList.toggle('hidden', state.darkMode);
+        renderSimulationCanvas();
+        renderChartsCanvas();
+      });
+
+      window.addEventListener('resize', () => {
+        renderSimulationCanvas();
+        renderChartsCanvas();
+      });
+
+      window.addEventListener('load', () => {
+        switchMechanism('sliderCrank');
+        requestAnimationFrame(animationLoop);
+      });
+    })();
+  </script>
+</body>
+</html>
