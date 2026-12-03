@@ -122,7 +122,7 @@
             </span>
           </div>
           <p class="text-xs sm:text-sm text-sky-200 font-medium mt-0.5">
-            Asignatura: <strong class="text-white">CI2002 - Dinámica</strong> &nbsp;|&nbsp; Ingeniería Mecánica — <strong class="text-eafit-gold">Universidad EAFIT</strong>
+            Asignatura: <strong class="text-white">CI2002 - Dinámica</strong> &nbsp;|&nbsp; Ciencias Aplicadas & Ingeniería — <strong class="text-eafit-gold">Universidad EAFIT</strong>
           </p>
         </div>
       </div>
@@ -132,6 +132,10 @@
         <button id="btn-guide" class="px-3 py-2 rounded-lg bg-eafit-gold hover:bg-eafit-goldDark text-eafit-navy font-bold text-xs sm:text-sm flex items-center gap-1.5 shadow transition cursor-pointer">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
           Guía Pedagógica y Ecuaciones
+        </button>
+        <button id="btn-selfcheck" class="px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs sm:text-sm flex items-center gap-1.5 shadow transition cursor-pointer" title="Verifica numéricamente cinemática, cinética y energía">
+          <span id="selfcheck-icon">✔</span>
+          Autoverificación
         </button>
         <button id="btn-export-csv" class="px-3 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-semibold text-xs sm:text-sm flex items-center gap-1.5 shadow transition cursor-pointer" title="Descargar datos numéricos de un ciclo completo en CSV">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
@@ -282,6 +286,8 @@
               </div>
             </div>
 
+            <p class="text-[10px] text-slate-500 dark:text-slate-400 leading-tight">La animación usa una velocidad visual reducida (máx. 3 rad/s) en los mecanismos de manivela; gráficas, tabla y fuerzas usan el ω₂ real.</p>
+
             <!-- Deslizador Manual de Ángulo de Entrada -->
             <div class="flex items-center gap-3 pt-1">
               <label for="slider-theta2" class="text-xs font-bold text-slate-700 dark:text-slate-200 whitespace-nowrap w-28">
@@ -397,7 +403,7 @@
   <!-- PIE DE PÁGINA -->
   <footer class="mt-6 py-4 px-4 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-center text-xs text-slate-500 dark:text-slate-400">
     <p>
-      <strong>Universidad EAFIT</strong> — Escuela de Ciencias Aplicadas e Ingeniería · Programa de Ingeniería Mecánica · Asignatura <strong>CI2002 - Dinámica</strong>.
+      <strong>Universidad EAFIT</strong> · BOTERO, F. · 2027.
     </p>
     <p class="mt-1">
       Herramienta interactiva de apoyo docente para análisis cinemático vectorial y cinética de cuerpos rígidos en movimiento plano.
@@ -430,6 +436,9 @@
             <li><strong>Sistema Coordenado:</strong> Eje <span class="font-math">+X</span> horizontal hacia la derecha, eje <span class="font-math">+Y</span> vertical hacia arriba, ángulos <span class="font-math">θ</span> y velocidades angulares <span class="font-math">ω</span> positivos en sentido antihorario (CCW).</li>
             <li><strong>Subíndices de Fuerzas (<span class="font-math">F<sub>ij</sub></span>):</strong> Representan la fuerza que ejerce el eslabón <span class="font-math">i</span> sobre el eslabón <span class="font-math">j</span>. Por tercera ley de Newton, <span class="font-math">F<sub>ji</sub> = −F<sub>ij</sub></span>. El eslabón <span class="font-math">1</span> corresponde siempre al bastidor fijo (bancada).</li>
             <li><strong>Vista DCL Despiezado:</strong> Active el botón <em>"Vista DCL Despiezado"</em> para separar los cuerpos rígidos y observar las reacciones internas en los pasadores junto con los pares motores y fuerzas externas.</li>
+            <li><strong>Cargas externas:</strong> <span class="font-math">F<sub>ext</sub></span> positiva actúa sobre el pistón/yugo en la dirección <span class="font-math">−X</span> (p. ej. gas empujando hacia el cigüeñal). <span class="font-math">T<sub>4</sub></span> (cuatro barras) es un torque <em>aplicado</em> sobre el balancín, positivo antihorario; un valor negativo se opone a un giro antihorario de <span class="font-math">L<sub>4</sub></span>. <span class="font-math">T<sub>carga</sub></span> (Ginebra) es la magnitud de un torque que se opone siempre a <span class="font-math">ω<sub>3</sub></span>.</li>
+            <li><strong>Velocidad de animación:</strong> en los mecanismos de manivela la animación usa una velocidad visual reducida (máx. 3 rad/s) para poder observar el movimiento; las gráficas, la tabla y las fuerzas usan el <span class="font-math">ω<sub>2</sub></span> real.</li>
+            <li><strong>Autoverificación:</strong> el botón <em>Autoverificación</em> compara las velocidades y aceleraciones analíticas con derivadas numéricas, comprueba el balance de potencia y la conservación de energía del péndulo.</li>
           </ul>
         </div>
 
@@ -438,6 +447,32 @@
           <p>
             La aplicación ensambla y resuelve en cada instante un sistema lineal <strong>[A]{x} = {b}</strong> (de dimensión 8×8 en Biela-Manivela y 9×9 en Cuatro Barras) mediante <strong>Eliminación Gaussiana con Pivoteo Parcial</strong>, obteniendo las fuerzas exactas en cada articulación y el torque requerido en el eje motor.
           </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE AUTOVERIFICACIÓN NUMÉRICA -->
+  <div id="check-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/70 backdrop-blur-xs p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-4xl w-full max-h-[88vh] overflow-y-auto shadow-2xl border border-slate-200 dark:border-slate-700">
+      <div class="sticky top-0 bg-eafit-navy text-white px-5 py-4 flex items-center justify-between border-b-4 border-eafit-gold">
+        <div>
+          <h2 class="font-bold text-base sm:text-lg">Autoverificación numérica</h2>
+          <p id="check-summary" class="text-xs text-sky-200"></p>
+        </div>
+        <button id="btn-close-check" class="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white cursor-pointer">✕</button>
+      </div>
+      <div class="p-5 space-y-3 text-xs text-slate-700 dark:text-slate-300">
+        <p>Compara las expresiones analíticas con derivadas por diferencias finitas centrales, verifica el balance de potencia (T·ω = dE<sub>c</sub>/dt + dE<sub>p</sub>/dt + P<sub>ext</sub>) y la conservación de energía del péndulo (RK4). Se usan parámetros por defecto con α₂ ≠ 0 donde aplica.</p>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left font-mono text-[11px]">
+            <thead>
+              <tr class="border-b border-slate-300 dark:border-slate-700 text-slate-500">
+                <th class="py-1.5 pr-3">Mecanismo</th><th class="pr-3">Prueba</th><th class="pr-3">Error máx.</th><th class="pr-3">Tolerancia</th><th>Estado</th>
+              </tr>
+            </thead>
+            <tbody id="check-tbody"></tbody>
+          </table>
         </div>
       </div>
     </div>
@@ -527,7 +562,7 @@
             { id: 'm2', label: 'Masa manivela (m₂)', min: 0.2, max: 10, step: 0.1, value: 1.5, unit: 'kg', group: 'Inercia y Cargas' },
             { id: 'm3', label: 'Masa biela (m₃)', min: 0.2, max: 15, step: 0.1, value: 2.5, unit: 'kg', group: 'Inercia y Cargas' },
             { id: 'm4', label: 'Masa pistón (m₄)', min: 0.2, max: 20, step: 0.2, value: 3.0, unit: 'kg', group: 'Inercia y Cargas' },
-            { id: 'Fext', label: 'Fuerza gas pistón (F_ext)', min: -2000, max: 2000, step: 25, value: 400, unit: 'N', group: 'Inercia y Cargas' },
+            { id: 'Fext', label: 'Fuerza gas pistón (F_ext, + hacia −x)', min: -2000, max: 2000, step: 25, value: 400, unit: 'N', group: 'Inercia y Cargas' },
             { id: 'g', label: 'Gravedad (g)', min: 0, max: 9.81, step: 9.81, value: 9.81, unit: 'm/s²', group: 'Inercia y Cargas' }
           ],
           plotOptions: [
@@ -578,7 +613,7 @@
             },
             {
               q: '3. Puntos Muertos (PMS y PMI):',
-              text: 'Pause la simulación y lleve θ₂ a 0° y 180°. Verifique que v_B = 0 m/s mientras que |a_B| alcanza valores extremos.'
+              text: 'Pause la simulación y lleve θ₂ a 0° y 180°. Verifique que v_B = 0 m/s mientras que |a_B| alcanza valores extremos (válido con e = 0, valor por defecto).'
             }
           ]
         },
@@ -596,7 +631,7 @@
             { id: 'm2', label: 'Masa manivela (m₂)', min: 0.2, max: 10, step: 0.2, value: 1.2, unit: 'kg', group: 'Inercia y Cargas' },
             { id: 'm3', label: 'Masa acoplador (m₃)', min: 0.2, max: 15, step: 0.2, value: 2.4, unit: 'kg', group: 'Inercia y Cargas' },
             { id: 'm4', label: 'Masa balancín (m₄)', min: 0.2, max: 15, step: 0.2, value: 2.0, unit: 'kg', group: 'Inercia y Cargas' },
-            { id: 'T4', label: 'Torque carga balancín (T₄)', min: -80, max: 80, step: 2, value: -15, unit: 'N·m', group: 'Inercia y Cargas' },
+            { id: 'T4', label: 'Torque aplicado en balancín (T₄, + antihorario)', min: -80, max: 80, step: 2, value: -15, unit: 'N·m', group: 'Inercia y Cargas' },
             { id: 'g', label: 'Gravedad (g)', min: 0, max: 9.81, step: 9.81, value: 9.81, unit: 'm/s²', group: 'Inercia y Cargas' }
           ],
           plotOptions: [
@@ -642,7 +677,7 @@
             },
             {
               q: '2. Ventaja Mecánica y Ángulo de Transmisión:',
-              text: 'Identifique en qué ángulo θ₂ el ángulo entre biela y balancín se acerca a 0° o 180°. Observe cómo se disparan las fuerzas internas F₂₃ y F₃₄.'
+              text: 'Con los valores por defecto el ángulo de transmisión mínimo es ≈ 45° (cerca de θ₂ = 0°). Aumente L₂ hasta 0.22–0.23 m e identifique el θ₂ (≈ 180°) donde el ángulo entre acoplador y balancín se acerca a 0°. Observe cómo se disparan las fuerzas internas F₂₃ y F₃₄.'
             },
             {
               q: '3. Retorno Rápido en Cuatro Barras:',
@@ -661,7 +696,7 @@
             { id: 'm2', label: 'Masa manivela (m₂)', min: 0.2, max: 10, step: 0.2, value: 1.5, unit: 'kg', group: 'Inercia y Cargas' },
             { id: 'm3', label: 'Masa dado deslizante (m₃)', min: 0.1, max: 5, step: 0.1, value: 0.6, unit: 'kg', group: 'Inercia y Cargas' },
             { id: 'm4', label: 'Masa yugo completo (m₄)', min: 0.5, max: 20, step: 0.5, value: 4.0, unit: 'kg', group: 'Inercia y Cargas' },
-            { id: 'Fext', label: 'Fuerza axial externa (F_ext)', min: -2000, max: 2000, step: 25, value: 300, unit: 'N', group: 'Inercia y Cargas' },
+            { id: 'Fext', label: 'Fuerza axial externa (F_ext, + hacia −x)', min: -2000, max: 2000, step: 25, value: 300, unit: 'N', group: 'Inercia y Cargas' },
             { id: 'g', label: 'Gravedad (g)', min: 0, max: 9.81, step: 9.81, value: 9.81, unit: 'm/s²', group: 'Inercia y Cargas' }
           ],
           plotOptions: [
@@ -799,7 +834,7 @@
                   <span class="block">μ = r₂/d = sin(π/n) ; s = √(d² + r₂² − 2·d·r₂·cosθ₂)</span>
                   <span class="block text-emerald-700 dark:text-emerald-400">θ₃ = −atan2(r₂·sinθ₂, d − r₂·cosθ₂) + k·(2π/n)</span>
                   <span class="block">ω₃ = −ω₂·(μ·cosθ₂ − μ²) / (1 + μ² − 2μ·cosθ₂)</span>
-                  <span class="block">α₃ = −ω₂²·μ(1 − μ²)·sinθ₂ / (1 + μ² − 2μ·cosθ₂)²</span>
+                  <span class="block">α₃ = +ω₂²·μ(1 − μ²)·sinθ₂ / (1 + μ² − 2μ·cosθ₂)²</span>
                   <span class="block text-rose-600 dark:text-rose-400">Salto discontinuo en α₃(±α₀) ⇒ Pico de Jerk J₃ en entrada/salida</span>
                 </p>
               </div>
@@ -809,6 +844,7 @@
                   <span class="block">• Giro opuesto externo: ω₂ &gt; 0 (CCW) ⇒ ω₃ &lt; 0 (CW) durante enganche</span>
                   <span class="block">• Euler cruz (3): I₃·α₃ + T_carga·sign(ω₃) = F_n·s</span>
                   <span class="block">• Torque motor (2): T₂ = (I₃·α₃ + T_carga·sign(ω₃))·(ω₃/ω₂)</span>
+                  <span class="block">• I₃ = 0.42·m₃·R₃² (aproximación didáctica de rueda con ranuras)</span>
                   <span class="block">• Coriolis: a_cor = 2·ω₃·v_rel (perpendicular a la ranura)</span>
                   <span class="block text-emerald-700 dark:text-emerald-400">• Fase de reposo (|θ₂| &gt; α₀): ω₃ = 0, α₃ = 0, F_n = 0, T₂ = 0</span>
                 </p>
@@ -822,7 +858,7 @@
             },
             {
               q: '2. Influencia del Número de Ranuras (n = 3 vs. n = 8):',
-              text: 'Cambie n de 3 a 8 ranuras. Observe cómo se reduce el ángulo activo α₀, disminuye drásticamente el pico de α₃ y el torque motor T₂, y aumenta la fracción de tiempo en reposo τ_reposo = 1/2 + 1/n.'
+              text: 'Cambie n de 3 a 8 ranuras. Observe cómo aumenta el ángulo activo α₀ (de 30° a 67.5°) y la fracción de tiempo en movimiento (1/2 − 1/n), mientras disminuye drásticamente el pico de α₃ y el torque motor T₂, y se reduce la fracción de reposo τ_reposo = 1/2 + 1/n.'
             },
             {
               q: '3. Verificación por Potencia Virtual:',
@@ -1045,8 +1081,8 @@
         const A_acc = L2 * alpha2 * s2 + L2 * omega2 * omega2 * c2 + L3 * omega3 * omega3 * c3 - L4 * omega4 * omega4 * c4;
         const B_acc = L2 * alpha2 * c2 - L2 * omega2 * omega2 * s2 - L3 * omega3 * omega3 * s3 + L4 * omega4 * omega4 * s4;
 
-        const alpha3 = (A_acc * c4 + B_acc * s4) / (L3 * Math.sin(theta4 - theta3));
-        const alpha4 = (A_acc * c3 + B_acc * s3) / (L4 * Math.sin(theta4 - theta3));
+        const alpha3 = (A_acc * c4 - B_acc * s4) / (L3 * Math.sin(theta4 - theta3));
+        const alpha4 = (A_acc * c3 - B_acc * s3) / (L4 * Math.sin(theta4 - theta3));
 
         const vAx = -L2 * omega2 * s2, vAy = L2 * omega2 * c2;
         const vBx = -L4 * omega4 * s4, vBy = L4 * omega4 * c4;
@@ -1249,7 +1285,6 @@
        */
       function evaluateGeneva(theta2Raw, p) {
         let n = Math.round(p.nSlots);
-        if (n === 7) n = 8;
         const { r2, omega2, m2, m3, Tcarga } = p;
 
         let theta2 = ((theta2Raw + Math.PI) % (2 * Math.PI));
@@ -1297,8 +1332,8 @@
 
           // Derivadas temporales consistentes con el giro opuesto
           omega3 = -omega2 * (mu * Math.cos(theta2) - mu * mu) / denom;
-          alpha3 = -(omega2 * omega2 * mu * (1 - mu * mu) * Math.sin(theta2)) / (denom * denom);
-          J3 = -(Math.pow(omega2, 3) * mu * (1 - mu * mu) * (denom * Math.cos(theta2) - 4 * mu * Math.pow(Math.sin(theta2), 2))) / Math.pow(denom, 3);
+          alpha3 = (omega2 * omega2 * mu * (1 - mu * mu) * Math.sin(theta2)) / (denom * denom);
+          J3 = (Math.pow(omega2, 3) * mu * (1 - mu * mu) * (denom * Math.cos(theta2) - 4 * mu * Math.pow(Math.sin(theta2), 2))) / Math.pow(denom, 3);
 
           vRel = (d * r2 * omega2 * Math.sin(theta2)) / s;
           aCor = 2 * omega3 * vRel;
@@ -1401,9 +1436,204 @@
         state.pendulumState.omega = om;
       }
 
+
+      // >>> SELFCHECK START
+      // =========================================================================
+      // 7. AUTOVERIFICACIÓN NUMÉRICA (derivadas, balance de potencia, energía)
+      // =========================================================================
+      function runSelfCheck() {
+        const results = [];
+        const NAMES = { sliderCrank: 'Biela-manivela', fourBar: 'Cuatro barras', scotchYoke: 'Yugo escocés', pendulum: 'Péndulo', geneva: 'Ginebra' };
+        const defaults = (key, over) => {
+          const o = {};
+          MECHANISMS_CONFIG[key].params.forEach(q => { o[q.id] = q.value; });
+          return Object.assign(o, over || {});
+        };
+        const add = (mech, name, err, scale, relTol) => {
+          const tol = relTol * scale + 1e-12;
+          results.push({ mech: NAMES[mech], name, err, tol, ok: isFinite(err) && err <= tol });
+        };
+        const wrapPi = a => Math.atan2(Math.sin(a), Math.cos(a));
+        const h = 1e-6;
+        const angles = [];
+        for (let d = 3; d < 360; d += 7) angles.push(d * DEG2RAD);
+
+        // d/dt f(θ2) = f'(θ2)·ω2 ;  d²/dt² f = f''·ω2² + f'·α2
+        function chainCheck(mech, evalFn, p, specs) {
+          const eV = {}, eA = {}, sV = {}, sA = {};
+          specs.forEach(s => { eV[s.v] = 0; eA[s.a] = 0; sV[s.v] = 0; sA[s.a] = 0; });
+          angles.forEach(th => {
+            const r0 = evalFn(th, p), rp = evalFn(th + h, p), rm = evalFn(th - h, p);
+            if (!r0.valid || !rp.valid || !rm.valid) return;
+            specs.forEach(s => {
+              const dp = s.ang ? wrapPi(rp[s.p] - rm[s.p]) : (rp[s.p] - rm[s.p]);
+              const vFd = dp / (2 * h) * p.omega2;
+              const aFd = (rp[s.v] - rm[s.v]) / (2 * h) * p.omega2 + (r0[s.v] / p.omega2) * p.alpha2;
+              eV[s.v] = Math.max(eV[s.v], Math.abs(vFd - r0[s.v]));
+              eA[s.a] = Math.max(eA[s.a], Math.abs(aFd - r0[s.a]));
+              sV[s.v] = Math.max(sV[s.v], Math.abs(r0[s.v]));
+              sA[s.a] = Math.max(sA[s.a], Math.abs(r0[s.a]));
+            });
+          });
+          specs.forEach(s => {
+            add(mech, `${s.v} = d(${s.p})/dt`, eV[s.v], sV[s.v], 1e-5);
+            add(mech, `${s.a} = d(${s.v})/dt`, eA[s.a], sA[s.a], 1e-5);
+          });
+        }
+
+        // Balance de potencia: P_entrada + P_ext = dEc/dt + dEp/dt (para ω2, α2 dados)
+        function powerCheck(mech, evalFn, p, powerFn) {
+          let maxRes = 0, scale = 0;
+          angles.forEach(th => {
+            const r = evalFn(th, p);
+            if (!r.valid) return;
+            const t = powerFn(r, p);
+            maxRes = Math.max(maxRes, Math.abs(t.res));
+            scale = Math.max(scale, t.scale);
+          });
+          add(mech, 'Balance de potencia (Newton-Euler)', maxRes, scale, 1e-9);
+        }
+
+        // ---- Biela-manivela ----
+        {
+          const p = defaults('sliderCrank', { e: 0.02, alpha2: 30 });
+          chainCheck('sliderCrank', evaluateSliderCrank, p, [
+            { p: 'xB', v: 'vB', a: 'aB' },
+            { p: 'theta3', v: 'omega3', a: 'alpha3', ang: true }
+          ]);
+          powerCheck('sliderCrank', evaluateSliderCrank, p, (r, q) => {
+            const IG2 = q.m2 * q.r * q.r / 12, IG3 = q.m3 * q.l * q.l / 12;
+            const dKE = IG2 * r.omega2 * r.alpha2 + q.m2 * (r.vG2x * r.aG2x + r.vG2y * r.aG2y)
+                      + IG3 * r.omega3 * r.alpha3 + q.m3 * (r.vG3x * r.aG3x + r.vG3y * r.aG3y)
+                      + q.m4 * r.vB * r.aB;
+            const dPE = q.g * (q.m2 * r.vG2y + q.m3 * r.vG3y);
+            const Pin = r.T12 * r.omega2, Pext = -q.Fext * r.vB;
+            return { res: Pin + Pext - dKE - dPE, scale: Math.max(Math.abs(Pin), Math.abs(dKE), Math.abs(Pext), 1) };
+          });
+        }
+
+        // ---- Cuatro barras ----
+        {
+          const p = defaults('fourBar', { alpha2: 20 });
+          chainCheck('fourBar', evaluateFourBar, p, [
+            { p: 'theta3', v: 'omega3', a: 'alpha3', ang: true },
+            { p: 'theta4', v: 'omega4', a: 'alpha4', ang: true }
+          ]);
+          powerCheck('fourBar', evaluateFourBar, p, (r, q) => {
+            const IG2 = q.m2 * q.L2 * q.L2 / 12, IG3 = q.m3 * q.L3 * q.L3 / 12, IG4 = q.m4 * q.L4 * q.L4 / 12;
+            const dKE = IG2 * r.omega2 * r.alpha2 + q.m2 * (r.vG2x * r.aG2x + r.vG2y * r.aG2y)
+                      + IG3 * r.omega3 * r.alpha3 + q.m3 * (r.vG3x * r.aG3x + r.vG3y * r.aG3y)
+                      + IG4 * r.omega4 * r.alpha4 + q.m4 * (r.vG4x * r.aG4x + r.vG4y * r.aG4y);
+            const dPE = q.g * (q.m2 * r.vG2y + q.m3 * r.vG3y + q.m4 * r.vG4y);
+            const Pin = r.T2 * r.omega2, Pext = q.T4 * r.omega4;
+            return { res: Pin + Pext - dKE - dPE, scale: Math.max(Math.abs(Pin), Math.abs(dKE), Math.abs(Pext), 1) };
+          });
+          // Cierre del lazo vectorial
+          let eClose = 0;
+          angles.forEach(th => {
+            const r = evaluateFourBar(th, p);
+            if (!r.valid) return;
+            const ex = p.L2 * Math.cos(th) + p.L3 * Math.cos(r.theta3) - p.L1 - p.L4 * Math.cos(r.theta4);
+            const ey = p.L2 * Math.sin(th) + p.L3 * Math.sin(r.theta3) - p.L4 * Math.sin(r.theta4);
+            eClose = Math.max(eClose, Math.hypot(ex, ey));
+          });
+          add('fourBar', 'Cierre del lazo vectorial', eClose, p.L1, 1e-9);
+        }
+
+        // ---- Yugo escocés ----
+        {
+          const p = defaults('scotchYoke', { alpha2: 25 });
+          chainCheck('scotchYoke', evaluateScotchYoke, p, [{ p: 'xB', v: 'vB', a: 'aB' }]);
+          powerCheck('scotchYoke', evaluateScotchYoke, p, (r, q) => {
+            const IG2 = q.m2 * q.r * q.r / 12;
+            const vG2x = 0.5 * r.vAx, vG2y = 0.5 * r.vAy;
+            const dKE = IG2 * r.omega2 * r.alpha2 + q.m2 * (vG2x * r.aG2x + vG2y * r.aG2y)
+                      + q.m3 * (r.vAx * r.aAx + r.vAy * r.aAy) + q.m4 * r.vB * r.aB;
+            const dPE = q.g * (q.m2 * vG2y + q.m3 * r.vAy);
+            const Pin = r.T12 * r.omega2, Pext = -q.Fext * r.vB;
+            return { res: Pin + Pext - dKE - dPE, scale: Math.max(Math.abs(Pin), Math.abs(dKE), Math.abs(Pext), 1) };
+          });
+        }
+
+        // ---- Ginebra (n = 3 … 8) ----
+        {
+          let eW = 0, sW = 0, eA = 0, sA = 0, eJ = 0, sJ = 0, eT = 0, sT = 1, eEnt = 0, eDir = 0;
+          for (let n = 3; n <= 8; n++) {
+            const p = defaults('geneva', { nSlots: n, Tcarga: 0 });
+            const a0 = Math.PI * (0.5 - 1 / n);
+            for (let k = -0.95; k <= 0.9501; k += 0.1) {
+              const th = k * a0;
+              const f = t => evaluateGeneva(t, p);
+              const r0 = f(th), rp = f(th + h), rm = f(th - h);
+              const wFd = (rp.theta3 - rm.theta3) / (2 * h) * p.omega2;
+              const aFd = (rp.omega3 - rm.omega3) / (2 * h) * p.omega2;
+              const jFd = (rp.alpha3 - rm.alpha3) / (2 * h) * p.omega2;
+              eW = Math.max(eW, Math.abs(wFd - r0.omega3)); sW = Math.max(sW, Math.abs(r0.omega3));
+              eA = Math.max(eA, Math.abs(aFd - r0.alpha3)); sA = Math.max(sA, Math.abs(r0.alpha3));
+              eJ = Math.max(eJ, Math.abs(jFd - r0.J3));     sJ = Math.max(sJ, Math.abs(r0.J3));
+              eDir = Math.max(eDir, Math.max(0, r0.omega3 * p.omega2));
+            }
+            eEnt = Math.max(eEnt, Math.abs(evaluateGeneva(-a0, p).omega3), Math.abs(evaluateGeneva(a0, p).omega3));
+            // Trabajo neto del motor por ciclo (sin carga): debe ser 0
+            let W = 0, Wabs = 0;
+            for (let d = -1800; d < 1800; d++) {
+              const t2 = evaluateGeneva((d + 0.5) * 0.1 * DEG2RAD, p).T2;
+              W += t2 * 0.1 * DEG2RAD; Wabs += Math.abs(t2) * 0.1 * DEG2RAD;
+            }
+            eT = Math.max(eT, Math.abs(W)); sT = Math.max(sT, Wabs);
+          }
+          add('geneva', 'ω₃ = d(θ₃)/dt', eW, sW, 1e-5);
+          add('geneva', 'α₃ = d(ω₃)/dt', eA, sA, 1e-5);
+          add('geneva', 'J₃ = d(α₃)/dt', eJ, sJ, 1e-5);
+          add('geneva', 'ω₃ = 0 en el enganche (±α₀)', eEnt, 1, 1e-9);
+          add('geneva', 'Giro opuesto: ω₃·ω₂ ≤ 0', eDir, 1, 1e-9);
+          add('geneva', 'Trabajo neto por ciclo = 0 (T_carga = 0)', eT, sT, 1e-3);
+        }
+
+        // ---- Péndulo ----
+        {
+          const p = { L: 0.8, dG: 0.4, m: 5, c: 0, Text: 0, g: 9.81 };
+          const IO = p.m * p.L * p.L / 12 + p.m * p.dG * p.dG;
+          const acc = (t, w) => (p.Text - p.c * w - p.m * p.g * p.dG * Math.sin(t)) / IO;
+          let th = 75 * DEG2RAD, om = 0;
+          const dt = 0.01;
+          const E0 = evaluatePendulumInstant(th, om, p).Emec;
+          let maxDE = 0;
+          for (let i = 0; i < 2000; i++) {
+            const k1t = om, k1w = acc(th, om);
+            const k2t = om + 0.5 * dt * k1w, k2w = acc(th + 0.5 * dt * k1t, om + 0.5 * dt * k1w);
+            const k3t = om + 0.5 * dt * k2w, k3w = acc(th + 0.5 * dt * k2t, om + 0.5 * dt * k2w);
+            const k4t = om + dt * k3w, k4w = acc(th + dt * k3t, om + dt * k3w);
+            th += (dt / 6) * (k1t + 2 * k2t + 2 * k3t + k4t);
+            om += (dt / 6) * (k1w + 2 * k2w + 2 * k3w + k4w);
+            maxDE = Math.max(maxDE, Math.abs(evaluatePendulumInstant(th, om, p).Emec - E0));
+          }
+          add('pendulum', 'Conservación de energía RK4 (20 s, c = 0)', maxDE, E0, 1e-5);
+          // Barra uniforme liberada desde 90°: R(0°) = 5/2·m·g
+          const q = { L: 0.8, dG: 0.4, m: 5, c: 0, Text: 0, g: 9.81 };
+          const IOq = q.m * q.L * q.L / 12 + q.m * q.dG * q.dG;
+          const w = Math.sqrt(2 * q.m * q.g * q.dG / IOq);
+          const R = evaluatePendulumInstant(0, w, q).Rmag;
+          add('pendulum', 'R_O(0°) = 5/2·m·g (barra uniforme, 90°)', Math.abs(R - 2.5 * q.m * q.g), 2.5 * q.m * q.g, 1e-9);
+        }
+
+        return results;
+      }
+      // <<< SELFCHECK END
+
       // =========================================================================
       // 5. PRE-CÁLCULO DEL CICLO COMPLETO PARA GRÁFICAS Y CSV
       // =========================================================================
+      // Ventana de tiempo del péndulo: ~2.5 periodos (entre 3.6 s y 15 s), 360 pasos RK4.
+      function pendulumWindow(p) {
+        const IO = (1 / 12) * p.m * p.L * p.L + p.m * p.dG * p.dG;
+        const w0 = Math.sqrt(Math.max(1e-9, p.m * p.g * p.dG / IO));
+        const amp = Math.min(Math.abs(p.theta0 * DEG2RAD), 2.6);
+        const T = (2 * Math.PI / w0) * (1 + amp * amp / 16);
+        const win = Math.max(3.6, Math.min(15, 2.5 * T));
+        return { win, dt: win / 360 };
+      }
+
       function computeFullCycle() {
         const mech = state.activeMech;
         const p = state.params[mech];
@@ -1416,7 +1646,7 @@
         });
 
         if (mech === 'pendulum') {
-          const dt = 0.01;
+          const dt = pendulumWindow(p).dt;
           let th = p.theta0 * DEG2RAD;
           let om = p.omega0;
           const IO = (1 / 12) * p.m * p.L * p.L + p.m * p.dG * p.dG;
@@ -2448,7 +2678,7 @@
         const mech = state.activeMech;
         if (mech === 'pendulum') {
           state.time = Math.max(0, targetX);
-          const dt = 0.01;
+          const dt = pendulumWindow(state.params.pendulum).dt;
           const steps = Math.min(360, Math.max(0, Math.round(state.time / dt)));
           const p = state.params.pendulum;
           let th = p.theta0 * DEG2RAD;
@@ -2713,7 +2943,9 @@
             ? 'px-2.5 py-0.5 rounded-full font-bold text-[11px] uppercase bg-emerald-600 text-white'
             : 'px-2.5 py-0.5 rounded-full font-bold text-[11px] uppercase bg-amber-500 text-eafit-navy';
           badge.textContent = g.isGrashof ? 'Grashof OK' : 'No-Grashof';
-          text.textContent = `Clasificación: ${g.type} | s+l = ${(g.s+g.l).toFixed(2)} m vs p+q = ${(g.p+g.q).toFixed(2)} m.`;
+          const badAngles = (state.cycleData || []).filter(r => !r.valid).length;
+          text.textContent = `Clasificación: ${g.type} | s+l = ${(g.s+g.l).toFixed(2)} m vs p+q = ${(g.p+g.q).toFixed(2)} m.`
+            + (badAngles > 0 ? ` ⚠ L₂ no completa 360°: ${badAngles}° del ciclo sin solución (bloqueo).` : '');
           extra.textContent = `θ₂ = ${res.theta2Deg.toFixed(1)}° | θ₄ = ${res.theta4Deg.toFixed(1)}° | T₂ = ${res.T2.toFixed(2)} N·m`;
         } else if (mech === 'sliderCrank') {
           badge.className = 'px-2.5 py-0.5 rounded-full font-bold text-[11px] uppercase bg-eafit-navy text-eafit-gold';
@@ -3052,6 +3284,47 @@
 
       document.getElementById('btn-export-csv').addEventListener('click', exportCycleCSV);
 
+      // --- Autoverificación ---
+      const checkModal = document.getElementById('check-modal');
+      function applySelfCheckBadge(results) {
+        const fails = results.filter(r => !r.ok).length;
+        const btn = document.getElementById('btn-selfcheck');
+        document.getElementById('selfcheck-icon').textContent = fails === 0 ? '✔' : '⚠';
+        btn.classList.toggle('bg-emerald-600', fails === 0);
+        btn.classList.toggle('hover:bg-emerald-500', fails === 0);
+        btn.classList.toggle('bg-rose-600', fails > 0);
+        btn.classList.toggle('hover:bg-rose-500', fails > 0);
+        btn.title = fails === 0 ? 'Todas las pruebas numéricas aprobadas' : `${fails} prueba(s) numérica(s) fallida(s)`;
+        return fails;
+      }
+      function openSelfCheck() {
+        const results = runSelfCheck();
+        const fails = applySelfCheckBadge(results);
+        document.getElementById('check-summary').textContent =
+          `${results.length - fails} de ${results.length} pruebas aprobadas` + (fails ? ` — ${fails} fallida(s)` : ' ✔');
+        document.getElementById('check-tbody').innerHTML = results.map(r => `
+          <tr class="border-b border-slate-100 dark:border-slate-800 ${r.ok ? '' : 'bg-rose-50 dark:bg-rose-950/30'}">
+            <td class="py-1.5 pr-3 font-sans font-semibold">${r.mech}</td>
+            <td class="pr-3">${r.name}</td>
+            <td class="pr-3">${r.err.toExponential(2)}</td>
+            <td class="pr-3">${r.tol.toExponential(2)}</td>
+            <td class="${r.ok ? 'text-emerald-600' : 'text-rose-600 font-bold'}">${r.ok ? '✔ OK' : '✘ FALLA'}</td>
+          </tr>`).join('');
+        checkModal.classList.remove('hidden');
+        checkModal.classList.add('flex');
+      }
+      document.getElementById('btn-selfcheck').addEventListener('click', openSelfCheck);
+      document.getElementById('btn-close-check').addEventListener('click', () => {
+        checkModal.classList.add('hidden');
+        checkModal.classList.remove('flex');
+      });
+      checkModal.addEventListener('click', (e) => {
+        if (e.target === checkModal) {
+          checkModal.classList.add('hidden');
+          checkModal.classList.remove('flex');
+        }
+      });
+
       document.getElementById('btn-theme').addEventListener('click', () => {
         state.darkMode = !state.darkMode;
         document.documentElement.classList.toggle('dark', state.darkMode);
@@ -3069,6 +3342,11 @@
       window.addEventListener('load', () => {
         switchMechanism('sliderCrank');
         requestAnimationFrame(animationLoop);
+        try {
+          const chk = runSelfCheck();
+          const fails = applySelfCheckBadge(chk);
+          if (fails) console.warn('Autoverificación: pruebas fallidas', chk.filter(r => !r.ok));
+        } catch (err) { console.error('Autoverificación no pudo ejecutarse', err); }
       });
     })();
   </script>
